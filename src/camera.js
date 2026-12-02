@@ -31,15 +31,6 @@ export async function startCamera(video, facing = 'environment') {
   return real === 'user' || real === 'environment' ? real : facing;
 }
 
-/** Больше одной камеры? (список устройств полный только после разрешения; при ошибке — true, кнопку не прячем) */
-export async function hasSeveralCameras() {
-  try {
-    const list = await navigator.mediaDevices.enumerateDevices();
-    return list.filter((d) => d.kind === 'videoinput').length > 1;
-  } catch {
-    return true;
-  }
-}
 
 export function stopCamera() {
   if (stream) for (const tr of stream.getTracks()) tr.stop();

@@ -2,7 +2,7 @@
 
 import { loadI18n, t, tIn, applyI18n, setLang, getLang, num } from './src/i18n.js';
 import { evaluateSurvey, advice, asksFemaleQuestions, validAge, SYMPTOMS, RED_FLAGS } from './src/personalizer.js';
-import { startCamera, stopCamera, hasSeveralCameras, checkFrame, capture, loadFile } from './src/camera.js';
+import { startCamera, stopCamera, checkFrame, capture, loadFile } from './src/camera.js';
 import { createRoi } from './src/roi.js';
 import { fromImageData, extractFeatures } from './src/features.js';
 import { roiCheck, sharpnessGrade, maskBBox, toGray } from './src/quality.js';
@@ -11,7 +11,7 @@ import { renderReport } from './src/report.js';
 import { addRecord, listRecords, clearRecords } from './src/store.js';
 import { buildIndex, answer, personalPlan } from './src/assistant.js';
 
-export const APP_VERSION = '1.2.4';
+export const APP_VERSION = '1.2.5';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -147,7 +147,11 @@ let facing = 'environment';   // выбранная камера: задняя �
 async function openStream(video) {
   const real = await startCamera(video, facing);
   video.classList.toggle('mirror', real === 'user');   // зеркало только на экране, не в снимке
-  $('#cam-switch').hidden = !(await hasSeveralCameras());
+}
+
+/** Кнопка всегда видна на экране камеры; текст — куда переключит. */
+function setSwitchLabel() {
+  $('#cam-switch').textContent = t(facing === 'user' ? 'cam.to_back' : 'cam.to_front');
 }
 
 async function enterCamera() {
@@ -159,7 +163,7 @@ async function enterCamera() {
   $('#cam-err').hidden = true;
   $('#cam-hint').textContent = '';
   for (const id of ['light', 'sharp', 'lid']) setInd(id, '', 'cam.waiting');
-  $('#cam-switch').hidden = true;
+  setSwitchLabel();
   try {
     await openStream(video);
   } catch (e) {
@@ -211,6 +215,7 @@ $('#cam-switch').addEventListener('click', async () => {
       $('#cam-err').hidden = false;
     }
   }
+  setSwitchLabel();
   btn.disabled = false;
 });
 

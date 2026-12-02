@@ -2,7 +2,7 @@
 
 import { loadI18n, t, tIn, applyI18n, setLang, getLang, num } from './src/i18n.js';
 import { evaluateSurvey, advice, asksFemaleQuestions, validAge, SYMPTOMS, RED_FLAGS } from './src/personalizer.js';
-import { startCamera, stopCamera, checkFrame, capture, loadFile } from './src/camera.js';
+import { startCamera, stopCamera, hasSeveralCameras, checkFrame, capture, loadFile } from './src/camera.js';
 import { createRoi } from './src/roi.js';
 import { fromImageData, extractFeatures } from './src/features.js';
 import { roiCheck, sharpnessGrade, maskBBox, toGray } from './src/quality.js';
@@ -11,7 +11,7 @@ import { renderReport } from './src/report.js';
 import { addRecord, listRecords, clearRecords } from './src/store.js';
 import { buildIndex, answer, personalPlan } from './src/assistant.js';
 
-export const APP_VERSION = '1.2.3';
+export const APP_VERSION = '1.2.4';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -142,6 +142,14 @@ function setInd(id, cls, key) {
   el.querySelector('span:last-child').textContent = t(key);
 }
 
+let facing = 'environment';   // выбранная камера: задняя по умолчанию, фронтальная — кнопкой
+
+async function openStream(video) {
+  const real = await startCamera(video, facing);
+  video.classList.toggle('mirror', real === 'user');   // зеркало только на экране, не в снимке
+  $('#cam-switch').hidden = !(await hasSeveralCameras());
+}
+
 async function enterCamera() {
   const video = $('#video');
   const shoot = $('#shoot');
@@ -151,8 +159,9 @@ async function enterCamera() {
   $('#cam-err').hidden = true;
   $('#cam-hint').textContent = '';
   for (const id of ['light', 'sharp', 'lid']) setInd(id, '', 'cam.waiting');
+  $('#cam-switch').hidden = true;
   try {
-    await startCamera(video);
+    await openStream(video);
   } catch (e) {
     $('#cam-err').textContent = t(`cam.err_${e.code || 'none'}`);
     $('#cam-err').hidden = false;
@@ -187,6 +196,23 @@ $('#shoot').addEventListener('click', takePhoto);
 $('#shoot-anyway').addEventListener('click', takePhoto);
 $('#open-camera').addEventListener('click', () => show('camera'));
 $('#cam-back').addEventListener('click', () => show('howto'));
+$('#cam-switch').addEventListener('click', async () => {
+  const btn = $('#cam-switch');
+  const prev = facing;
+  facing = facing === 'user' ? 'environment' : 'user';
+  btn.disabled = true;
+  $('#cam-err').hidden = true;
+  try {
+    await openStream($('#video'));
+  } catch (e) {
+    facing = prev;   // не вышло — возвращаем прежнюю камеру
+    try { await openStream($('#video')); } catch {
+      $('#cam-err').textContent = t(`cam.err_${e.code || 'none'}`);
+      $('#cam-err').hidden = false;
+    }
+  }
+  btn.disabled = false;
+});
 
 for (const input of $$('input.upload')) {
   input.addEventListener('change', async () => {

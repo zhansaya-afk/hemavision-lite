@@ -1,4 +1,4 @@
-// Камера: поток задней камеры, живая проверка кадра в рамке, снимок; загрузка файла как запасной путь.
+// Камера: поток задней или фронтальной камеры (переключатель), живая проверка кадра в рамке, снимок; загрузка файла как запасной путь.
 
 import { liveCheck } from './quality.js';
 
@@ -8,20 +8,37 @@ const MARGIN = 0.15;                   // запас вокруг рамки п�
 
 let stream = null;
 
-export async function startCamera(video) {
+/**
+ * facing: 'environment' (задняя) или 'user' (фронтальная).
+ * Возвращает фактическую сторону камеры (по настройкам трека, если браузер её сообщает).
+ */
+export async function startCamera(video, facing = 'environment') {
   if (!window.isSecureContext) throw Object.assign(new Error('https'), { code: 'https' });
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('none'), { code: 'none' });
   stopCamera();
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } },
     });
   } catch (e) {
     throw Object.assign(e, { code: e.name === 'NotAllowedError' ? 'denied' : 'none' });
   }
   video.srcObject = stream;
   await video.play().catch(() => {});
+  const tr = stream.getVideoTracks()[0];
+  const real = tr && tr.getSettings ? tr.getSettings().facingMode : '';
+  return real === 'user' || real === 'environment' ? real : facing;
+}
+
+/** Больше одной камеры? (список устройств полный только после разрешения; при ошибке — true, кнопку не прячем) */
+export async function hasSeveralCameras() {
+  try {
+    const list = await navigator.mediaDevices.enumerateDevices();
+    return list.filter((d) => d.kind === 'videoinput').length > 1;
+  } catch {
+    return true;
+  }
 }
 
 export function stopCamera() {

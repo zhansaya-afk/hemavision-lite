@@ -96,6 +96,12 @@ input[type=number] {
 .screen.cam { padding: 0; }
 .viewer { position: relative; background: #111; height: 62vh; height: 62dvh; overflow: hidden; }
 .viewer video { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Фронтальная камера: зеркалим только превью; снимок для анализа берётся из потока без зеркала */
+.viewer video.mirror { transform: scaleX(-1); }
+.cam-switch {
+  position: absolute; top: 10px; right: 10px; z-index: 2; min-height: 44px; padding: 8px 12px;
+  border: 0; border-radius: 22px; background: rgba(0, 0, 0, 0.6); color: #fff; font: inherit; font-size: 14.5px; cursor: pointer;
+}
 .guide {
   position: absolute; left: 10%; width: 80%; top: 30%; height: 40%;
   border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.35);

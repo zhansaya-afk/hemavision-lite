@@ -51,9 +51,32 @@ export function normalize(text) {
 
 export const detectLang = (text, fallback = 'ru') => (KK_LETTERS.test(normalize(text)) ? 'kk' : fallback);
 
+// Порядок слов свободный: «сильно болит грудь», «кеудем қатты ауырып тұр». Слово боли и место —
+// не дальше 3 слов друг от друга, поэтому «кормлю грудью, болит голова» срочным не считается.
+const NEAR_PAIRS = [
+  // боль / давление в груди или сердце
+  [/^(бол[иья]\S*|давит|давящ\S*|жжет|жжени\S*|колет|сжима\S*|ноет|ауыр(ып|ад\S*|ды\S*|са\S*|ат\S*|сын\S*|ған\S*)|шанш\S*|қысып|қысады|қысылып|сыздап)$/,
+    /^(груд[иь]|грудн\S*|сердц(?!еб)\S*|кеуде\S*|жүрег\S*|жүрек\S*)$/],
+  // одышка
+  [/^(трудно|тяжело|тяжко|қиын\S*|тарыл\S*|жетпе\S*|алмай\S*)$/, /^(дышать|дышу|тыныс\S*|дем|демім|демі|демің|деміңіз)$/],
+];
+const EXTRA_FLAGS = /не хватает воздуха|задыха|ентіг|талып қал|ес\S* тан(ып|ды|дым|дың|ған|ады)|естен тан/;
+
+function near(words, a, b, gap = 3) {
+  for (let i = 0; i < words.length; i++) {
+    if (!a.test(words[i])) continue;
+    for (let j = Math.max(0, i - gap); j <= Math.min(words.length - 1, i + gap); j++) {
+      if (j !== i && b.test(words[j])) return true;
+    }
+  }
+  return false;
+}
+
 export function isUrgent(text) {
   const s = normalize(text);
-  return RED_FLAG_PATTERNS.some((re) => re.test(s));
+  if (RED_FLAG_PATTERNS.some((re) => re.test(s)) || EXTRA_FLAGS.test(s)) return true;
+  const words = s.split(' ');
+  return NEAR_PAIRS.some(([a, b]) => near(words, a, b));
 }
 
 /** Символьные n-граммы (3 и 4) по словам с границами: «анемия» → « ан», «ане», … */

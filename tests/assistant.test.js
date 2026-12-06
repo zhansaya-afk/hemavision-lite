@@ -101,3 +101,14 @@ test('мысли о самоубийстве → поддержка и теле�
   }
   assert.equal(answer(idx, 'өмір сүргім келмейді', { lang: 'ru' }).lang, 'kk');
 });
+
+test('правки носителя языка 2026-12-06: интернет делится на «работает ли» и «уйдёт ли фото»', () => {
+  const kk = (q) => { const r = answer(idx, q, { lang: 'kk', dynamic: () => 'dyn' }); return r.type === 'topic' ? r.id : r.type.toUpperCase(); };
+  for (const q of ['Интернет жоқ болса жұмыс істей ме?', 'Интернетсіз істей ме?']) assert.equal(kk(q), 'offline', q);
+  for (const q of ['Суретім таралып кетпей ме?']) assert.equal(kk(q), 'privacy', q);
+  assert.equal(got('Работает ли без интернета?'), 'offline');
+  assert.equal(got('Мои фото уйдут в интернет?'), 'privacy');
+  assert.equal(kk('Бұл ауру ма?'), 'is_diagnosis');
+  // ответ «не диагноз» объясняет почему
+  for (const kb of [kbRu, kbKk]) assert.ok(kb.topics.find((t) => t.id === 'is_diagnosis').a.includes('4)'), kb.lang);
+});

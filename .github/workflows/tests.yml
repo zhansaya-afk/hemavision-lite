@@ -1,0 +1,29 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Проверка JSON (база ассистента, тексты, модель)
+        run: |
+          for f in kb/*.json i18n/*.json model/model.json manifest.webmanifest tests/*.json; do
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" || { echo "Ошибка JSON: $f"; exit 1; }
+          done
+      - name: Тесты (node --test)
+        run: npm test

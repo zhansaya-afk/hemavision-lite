@@ -9,7 +9,7 @@
     group — пациент (и копии его снимков); страна — из patient_id (ED_<страна>_<id>); fold — готовые фолды (иначе считаем сами).
 
 Признаки (те же формулы, что src/features.js, проверка — tests/golden.json):
-    медианы EI, a*, L* и HHR по пикселям ткани внутри маски конъюнктивы (врачебной разметки набора).
+    медианы EI и a* (L*, HHR — по --features) по пикселям ткани внутри маски конъюнктивы (врачебной разметки набора).
 
 Проверка: StratifiedGroupKFold по пациенту, 5 фолдов. Пороги зон подбираются ТОЛЬКО на обучающих фолдах
 (вложенная CV): low — чувствительность 0,80 на train, high — специфичность 0,90 на train.
@@ -31,7 +31,11 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedGroupKFold
 
-FEATURES = ['EI_p50', 'a_p50', 'L_p50', 'HHR']
+# 2026-12-15 (tools/compare_features.py → model/feature_compare.md): L* и HHR убраны. У L* коэффициент был
+# отрицательным (темнее веко → риск выше, против физиологии бледности); HHR в Индии ≈ 0 у всех, в Италии ≈ 0,28 —
+# почти флаг страны (а в Индии 71% анемии против 19%). Общий AUC 0,79 держался на стране; EI и a* — оба со знаком
+# «бледнее → риск выше». Прежний набор: --features EI_p50 a_p50 L_p50 HHR.
+FEATURES = ['EI_p50', 'a_p50']
 EPS = 1e-4
 SENS_TARGET, SPEC_TARGET = 0.80, 0.90
 ROOT = Path(__file__).resolve().parent.parent
@@ -196,13 +200,13 @@ def ci(t):
     return f'{fmt(t[0])} [{fmt(t[1])}; {fmt(t[2])}]'
 
 
-def write_metrics(path, blocks, base, model, n_skipped):
+def write_metrics(path, blocks, base, model, n_skipped, feats=FEATURES):
     lines = [
         '# Метрики шкалы риска (tools/train_model.py)', '',
         f'Дата: {date.today().isoformat()}. Набор: Eyes-defy-anemia (взрослые, Италия и Индия), снимки с макронасадкой '
         'и LED-подсветкой, **не смартфон**. Проверка: StratifiedGroupKFold по пациенту, 5 фолдов; пороги зон — '
         'только на обучающих фолдах. Положительный класс — анемия по ВОЗ.', '',
-        f'Признаки: {", ".join(FEATURES)} (медианы по ткани в врачебной маске конъюнктивы). Пропущено снимков '
+        f'Признаки: {", ".join(feats)} (медианы по ткани в врачебной маске конъюнктивы). Пропущено снимков '
         f'(нет маски/мало ткани): {n_skipped}.', '',
         '| Группа | Снимков | Пациентов | Доля анемии | AUC [95% ДИ] | Чувств. при p ≥ low | Спец. при p ≥ low |',
         '|---|---|---|---|---|---|---|',
@@ -220,6 +224,11 @@ def write_metrics(path, blocks, base, model, n_skipped):
               'Страны различаются долей анемии и яркостью кадров, поэтому общий AUC частично отражает страну — '
               'смотрите строки по странам. На снимках смартфона точность не измерялась. Детей и беременных в '
               'наборе нет. Это скрининг риска, не диагноз и не измерение гемоглобина.', '',
+              '**Индия.** Внутри Индии шкала различает анемию слабо (строка выше), а модель, обученная только на '
+              'индийских пациентах, — на уровне случайного (AUC ≈ 0,5, model/feature_compare.md): по этим признакам '
+              'и этим снимкам сигнал в Индии не найден. Специфичность в Индии низкая — почти всех здоровых шкала '
+              'отправляет на анализ.', '',
+              'Почему без L* и HHR и сравнение с прежней моделью — model/feature_compare.md (tools/compare_features.py).', '',
               f"Модель в приложении: {model['version']}, пороги low = {fmt(model['thresholds']['low'], 3)}, "
               f"high = {fmt(model['thresholds']['high'], 3)}.", '']
     Path(path).write_text('\n'.join(lines), encoding='utf-8')
@@ -232,7 +241,9 @@ def main():
     ap.add_argument('--dataset', default='eyes_defy', help='фильтр по колонке dataset, если она есть')
     ap.add_argument('--out', default=str(ROOT / 'model'))
     ap.add_argument('--seed', type=int, default=0)
+    ap.add_argument('--features', nargs='+', default=FEATURES, help=f'признаки модели (по умолчанию {FEATURES})')
     a = ap.parse_args()
+    feats = list(a.features)
 
     man = pd.read_csv(a.manifest)
     if 'dataset' in man.columns:
@@ -240,7 +251,7 @@ def main():
     df = build_table(man, a.data)
     if len(df) < 20 or df.anemic.nunique() < 2:
         raise SystemExit(f'мало данных для обучения: {len(df)} снимков')
-    X, y, g = df[FEATURES].to_numpy(float), df.anemic.to_numpy(int), df.group.to_numpy()
+    X, y, g = df[feats].to_numpy(float), df.anemic.to_numpy(int), df.group.to_numpy()
     print(f'снимков с признаками: {len(df)} из {len(man)}; пациентов: {len(np.unique(g))}; анемия: {y.mean():.2f}')
 
     outer = ([(np.where(df.fold != k)[0], np.where(df.fold == k)[0]) for k in sorted(df.fold.unique())]
@@ -269,7 +280,7 @@ def main():
                  'белого (как при обучении: в наборе нет отметки склеры); склера в приложении — только проверка цветного '
                  'света. На смартфоне точность не измерена.'),
         'features': [{'name': n, 'mean': float(final['mean'][i]), 'std': float(final['std'][i]),
-                      'coef': float(final['coef'][i])} for i, n in enumerate(FEATURES)],
+                      'coef': float(final['coef'][i])} for i, n in enumerate(feats)],
         'intercept': final['intercept'],
         'thresholds': {'low': lo, 'high': hi},
         'metrics': {'auc_oof': blocks[0]['auc'][0], 'auc_ci': blocks[0]['auc'][1:], 'n_patients': blocks[0]['patients'],
@@ -280,7 +291,7 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'model.json').write_text(json.dumps(model, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    write_metrics(out / 'metrics.md', blocks, base, model, len(man) - len(df))
+    write_metrics(out / 'metrics.md', blocks, base, model, len(man) - len(df), feats)
     print((out / 'metrics.md').read_text(encoding='utf-8'))
 
 

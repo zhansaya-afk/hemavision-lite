@@ -54,3 +54,11 @@ test('шкала берёт тот набор признаков, на кото�
   const other = model.feature_set === 'raw' ? 'wb' : 'raw';
   assert.equal(assess(model, { [other]: f }, ok).zone, 'na');
 });
+
+test('знаки коэффициентов по физиологии бледности (краснее → риск ниже, светлее → риск выше)', () => {
+  const sign = { EI_p50: -1, a_p50: -1, HHR: -1, L_p50: 1 };
+  for (const f of model.features) {
+    if (!(f.name in sign)) continue;
+    assert.ok(f.coef * sign[f.name] >= 0, `${f.name}: coef ${f.coef} против физиологии`);
+  }
+});

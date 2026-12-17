@@ -12,4 +12,6 @@ test('номер версии одинаковый в app.js, sw.js, package.jso
   assert.equal(sw, app, 'sw.js');
   assert.equal(pkg, app, 'package.json');
   assert.equal(log, app, 'первая версия в CHANGELOG.md');
+  const badge = read('README.md').match(/badge\/[^)]*?-(\d+\.\d+\.\d+)-blue/)[1];
+  assert.equal(badge, app, 'бейдж версии в README.md');
 });

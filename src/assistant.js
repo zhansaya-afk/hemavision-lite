@@ -204,8 +204,7 @@ export function personalPlan(zone, ev, survey) {
   else if (ev.symptoms.length) plan.push('plan.cbc_low_symptoms');
   else plan.push('plan.cbc_low');
   if (ev.symptoms.includes('periods')) plan.push('plan.periods');
-  if (ev.notes.includes('survey.pregnant_note')) plan.push('plan.pregnant');
-  if (ev.notes.includes('survey.teen_note')) plan.push('plan.teen');
+  if (ev.notes.includes('survey.pregnant_unknown_note')) plan.push('plan.pregnant');
   if (zone === 'mid' || zone === 'high' || ev.symptoms.length) plan.push('plan.no_pills', 'plan.food');
   if (zone !== 'na') plan.push('plan.report');
   return plan;

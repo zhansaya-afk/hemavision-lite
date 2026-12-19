@@ -6,7 +6,6 @@ const base = { age: 30, sex: 'f', pregnant: 'no', weak: false, breath: false, di
 
 test('возраст до 5 лет → отказ', () => {
   assert.equal(evaluateSurvey({ ...base, age: 4 }).refuse, 'survey.refuse_u5');
-  assert.equal(evaluateSurvey({ ...base, age: 5 }).refuse, null);
 });
 
 test('красные флаги → плашка; анализ не блокируется', () => {
@@ -15,10 +14,22 @@ test('красные флаги → плашка; анализ не блокир
   assert.equal(s.refuse, null);
 });
 
-test('подростки и беременность → заметка «менее надёжно», не отказ', () => {
-  assert.deepEqual(evaluateSurvey({ ...base, age: 15 }).notes, ['survey.teen_note']);
-  assert.deepEqual(evaluateSurvey({ ...base, pregnant: 'yes' }).notes, ['survey.pregnant_note']);
-  assert.deepEqual(evaluateSurvey({ ...base, sex: 'm', pregnant: 'yes' }).notes, []);
+test('5–17 лет и беременность → отказ без зоны (М4), красные флаги сохраняются', () => {
+  assert.equal(evaluateSurvey({ ...base, age: 5 }).refuse, 'survey.refuse_minor');
+  assert.equal(evaluateSurvey({ ...base, age: 17 }).refuse, 'survey.refuse_minor');
+  assert.equal(evaluateSurvey({ ...base, age: 18 }).refuse, null);
+  assert.equal(evaluateSurvey({ ...base, pregnant: 'yes' }).refuse, 'survey.refuse_pregnant');
+  assert.equal(evaluateSurvey({ ...base, sex: 'm', pregnant: 'yes' }).refuse, null);
+  assert.deepEqual(evaluateSurvey({ ...base, age: 15, chest: true }).redFlags, ['chest']);
+  assert.deepEqual(evaluateSurvey({ ...base, pregnant: 'yes', faint: true }).redFlags, ['faint']);
+  assert.deepEqual(evaluateSurvey({ ...base, age: 3, stool: true }).redFlags, ['stool']);
+});
+
+test('беременность «не знаю» → предупреждение, не отказ', () => {
+  const s = evaluateSurvey({ ...base, pregnant: 'unknown' });
+  assert.equal(s.refuse, null);
+  assert.deepEqual(s.notes, ['survey.pregnant_unknown_note']);
+  assert.deepEqual(evaluateSurvey(base).notes, []);
 });
 
 test('месячные не учитываются у мужчин', () => {

@@ -40,7 +40,7 @@ function show(name) {
   current = name;
   for (const s of $$('.screen')) s.hidden = s.dataset.screen !== name;
   window.scrollTo(0, 0);
-  const enter = { survey: renderSurvey, camera: enterCamera, history: renderHistory, assistant: enterAssistant };
+  const enter = { survey: renderSurvey, refuse: renderRefuse, camera: enterCamera, history: renderHistory, assistant: enterAssistant };
   if (enter[name]) enter[name]();
 }
 
@@ -100,7 +100,7 @@ function renderSurvey() {
   const ev = evaluateSurvey(state.survey);
   const notes = $('#survey-notes');
   notes.replaceChildren();
-  for (const k of ev.notes) {
+  for (const k of ev.refuse ? [`${ev.refuse}_title`] : ev.notes) {
     const p = document.createElement('p');
     p.className = 'warn';
     p.textContent = t(k);
@@ -127,6 +127,21 @@ $('#survey-next').addEventListener('click', () => {
   state.surveyEval = evaluateSurvey(state.survey);
   show(state.surveyEval.refuse ? 'refuse' : 'howto');
 });
+
+const REFUSE_ICON = { 'survey.refuse_u5': '👶', 'survey.refuse_minor': '🧒', 'survey.refuse_pregnant': '🤰' };
+
+/** Экран отказа: зону риска не выдаём, фото не снимаем; красные флаги показываем всё равно. */
+function renderRefuse() {
+  const ev = state.surveyEval;
+  if (!ev || !ev.refuse) return;
+  $('#refuse-icon').textContent = REFUSE_ICON[ev.refuse] || '⚠️';
+  $('#refuse-title').textContent = t(`${ev.refuse}_title`);
+  $('#refuse-text').textContent = t(`${ev.refuse}_text`);
+  $('#refuse-redflag').hidden = !ev.redFlags.length;
+  if (ev.redFlags.length) {
+    $('#refuse-redflag-text').textContent = t('survey.redflag_text', { symptom: ev.redFlags.map((k) => t(`survey.flag_${k}`)).join(', ') });
+  }
+}
 
 /* ---------- камера ---------- */
 

@@ -89,8 +89,7 @@ test('личный план: красный флаг первым, зона не
 test('личный план учитывает симптомы, месячные, беременность, возраст', () => {
   const p = personalPlan('low', evaluateSurvey({ ...base, periods: true }), base);
   assert.ok(p.includes('plan.cbc_low_symptoms') && p.includes('plan.periods') && p.includes('plan.no_pills'));
-  assert.ok(personalPlan('mid', evaluateSurvey({ ...base, pregnant: 'yes' }), base).includes('plan.pregnant'));
-  assert.ok(personalPlan('mid', evaluateSurvey({ ...base, age: 15 }), base).includes('plan.teen'));
+  assert.ok(personalPlan('mid', evaluateSurvey({ ...base, pregnant: 'unknown' }), base).includes('plan.pregnant'));
 });
 
 test('мысли о самоубийстве → поддержка и телефоны помощи, не поиск по базе', () => {

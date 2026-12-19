@@ -19,18 +19,27 @@ export function validAge(age) {
  */
 export function evaluateSurvey(s) {
   const out = { refuse: null, redFlags: [], symptoms: [], notes: [] };
+  // Красные флаги считаем всегда: при отказе их всё равно нужно показать.
+  for (const k of RED_FLAGS) if (s[k] === true) out.redFlags.push(k);
   if (validAge(s.age) && s.age < 5) {
     out.refuse = 'survey.refuse_u5';
     return out;
   }
+  // Шкала построена только на взрослых небеременных: здесь она не проверена → зону не выдаём (М4).
+  if (validAge(s.age) && s.age < 18) {
+    out.refuse = 'survey.refuse_minor';
+    return out;
+  }
   const female = asksFemaleQuestions(s);
+  if (female && s.pregnant === 'yes') {
+    out.refuse = 'survey.refuse_pregnant';
+    return out;
+  }
   for (const k of SYMPTOMS) {
     if (k === 'periods' && !female) continue;
     if (s[k] === true) out.symptoms.push(k);
   }
-  for (const k of RED_FLAGS) if (s[k] === true) out.redFlags.push(k);
-  if (validAge(s.age) && s.age < 18) out.notes.push('survey.teen_note');
-  if (female && s.pregnant === 'yes') out.notes.push('survey.pregnant_note');
+  if (female && s.pregnant === 'unknown') out.notes.push('survey.pregnant_unknown_note');
   return out;
 }
 

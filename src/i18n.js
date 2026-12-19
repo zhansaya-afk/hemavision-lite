@@ -1,6 +1,6 @@
-// Тексты интерфейса по ключам: i18n/ru.json, i18n/kk.json. Нет ключа в kk → берём ru.
+// Тексты интерфейса по ключам: i18n/ru.json, i18n/kk.json, i18n/en.json. Нет ключа → берём ru.
 
-const LANGS = ['ru', 'kk'];
+export const LANGS = ['kk', 'ru', 'en'];
 const dict = {};
 let lang = 'ru';
 
@@ -22,7 +22,7 @@ export const getLang = () => lang;
 export function setLang(l) {
   lang = LANGS.includes(l) ? l : 'ru';
   try { localStorage.setItem('hv.lang', lang); } catch { /* приватный режим — язык не запоминаем */ }
-  document.documentElement.lang = lang === 'kk' ? 'kk' : 'ru';
+  document.documentElement.lang = lang;
   applyI18n();
 }
 
@@ -39,9 +39,18 @@ export function tIn(l, key, vars = {}) {
 
 export function applyI18n(root = document) {
   for (const el of root.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const b of root.querySelectorAll('[data-lang]')) {
+    b.classList.toggle('on', b.dataset.lang === lang);
+    b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  }
 }
 
-/** Число с запятой для RU/KZ. */
-export function num(x, digits = 2) {
-  return Number.isFinite(x) ? x.toFixed(digits).replace('.', ',') : '—';
+/** Локаль для дат. */
+export const dateLocale = (l = lang) => ({ kk: 'kk-KZ', ru: 'ru-RU', en: 'en-GB' }[l] || 'ru-RU');
+
+/** Число: с запятой для RU/KZ, с точкой для EN. */
+export function num(x, digits = 2, l = lang) {
+  if (!Number.isFinite(x)) return '—';
+  const s = x.toFixed(digits);
+  return l === 'en' ? s : s.replace('.', ',');
 }

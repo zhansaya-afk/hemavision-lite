@@ -39,7 +39,9 @@ footer { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); 
 
 .topbar { display: flex; justify-content: space-between; align-items: center; min-height: 36px; color: var(--muted); font-size: 14px; }
 .link { background: none; border: 0; color: var(--brand); font: inherit; padding: 8px 0; cursor: pointer; }
-.lang { background: none; border: 1.5px solid var(--line); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; color: var(--ink); }
+.langs { display: flex; gap: 4px; }
+.lang { background: none; border: 1.5px solid var(--line); border-radius: 8px; padding: 6px 10px; min-width: 44px; min-height: 36px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
+.lang.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
 
 .logo { display: flex; justify-content: center; margin: 16px 0 4px; }
 .logo img { border-radius: 22px; }

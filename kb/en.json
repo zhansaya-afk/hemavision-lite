@@ -1,0 +1,292 @@
+{
+ "lang": "en",
+ "fallback": "I could not find an exact answer to this question. I only help with anemia, blood tests and this app. Try asking differently or pick a question below. Medical questions are best asked to a doctor.",
+ "urgent": "This may be dangerous. Do not wait for the app result: see a doctor today. In case of severe chest pain, fainting or heavy bleeding, call an ambulance: 103 or 112.",
+ "disclaimer": "The assistant is not a doctor and does not diagnose. Answers are general; the decision is made by a doctor.",
+ "topics": [
+  {
+   "id": "my_result",
+   "title": "What does my result mean?",
+   "q": [
+    "what does my result mean",
+    "what does my risk zone mean",
+    "i got medium risk what should i do",
+    "is high risk anemia",
+    "does low risk mean i am healthy",
+    "explain my result"
+   ],
+   "a": "dynamic"
+  },
+  {
+   "id": "what_anemia",
+   "title": "What is anemia?",
+   "q": [
+    "what is anemia",
+    "anemia meaning",
+    "low hemoglobin what is it",
+    "not enough hemoglobin",
+    "anemia",
+    "what causes anemia"
+   ],
+   "a": "Anemia means the blood has too little hemoglobin, the protein that carries oxygen. The most common cause is iron deficiency; less often it is a lack of vitamin B12 or folic acid, blood loss or chronic disease. Only a blood test can confirm anemia."
+  },
+  {
+   "id": "symptoms",
+   "title": "What are the signs of anemia?",
+   "q": [
+    "what are the symptoms of anemia",
+    "signs of anemia",
+    "how do i know if i have anemia",
+    "i am always tired is it anemia",
+    "weakness and dizziness",
+    "pale skin",
+    "why am i tired all the time",
+    "i get tired quickly",
+    "i feel dizzy what does it mean"
+   ],
+   "a": "Common signs: weakness and getting tired quickly, shortness of breath with normal activity, dizziness, pale skin and eyelids, brittle nails, craving chalk or ice. These signs also occur in other conditions, so a blood test is needed."
+  },
+  {
+   "id": "is_diagnosis",
+   "title": "Is this a diagnosis?",
+   "q": [
+    "is this a diagnosis",
+    "can i trust the app",
+    "how accurate is the app",
+    "does the app diagnose",
+    "accuracy",
+    "does the app detect disease",
+    "is it a disease or just a prediction"
+   ],
+   "a": "No, it is not a diagnosis, only a hint about whether you should get a blood test. Why the result cannot be treated as a diagnosis: 1) the app looks only at the eyelid color and does not measure hemoglobin; 2) the color in a photo depends on the light and the camera, and paleness has causes other than anemia; 3) only a complete blood count confirms anemia, and a doctor determines its cause; 4) accuracy on ordinary smartphone photos has not been measured yet. So with a medium or high risk, get a complete blood count."
+  },
+  {
+   "id": "cbc",
+   "title": "Which blood test should I take?",
+   "q": [
+    "which test should i take",
+    "where can i get a blood test",
+    "complete blood count",
+    "what is a cbc",
+    "how to check hemoglobin",
+    "where to get tested",
+    "hemoglobin test"
+   ],
+   "a": "Get a complete blood count (CBC): it shows hemoglobin, red blood cells, MCV and MCH. It is done at your local clinic with a doctor's referral or at a private laboratory without one. Show the result to a doctor together with the report from the app."
+  },
+  {
+   "id": "norms",
+   "title": "What is a normal hemoglobin level?",
+   "q": [
+    "what is the normal hemoglobin",
+    "normal hemoglobin for women",
+    "normal hemoglobin for men",
+    "is hemoglobin 110 normal",
+    "how much hemoglobin should i have",
+    "is hemoglobin 125 low for a man"
+   ],
+   "a": "By WHO criteria, anemia in adults is hemoglobin below 120 g/L in women, below 130 g/L in men and below 110 g/L in pregnant women. Norms for children are different. Discuss your result with a doctor, who also takes other values into account."
+  },
+  {
+   "id": "iron_food",
+   "title": "What to eat for iron deficiency?",
+   "q": [
+    "which foods contain iron",
+    "what to eat with anemia",
+    "diet for anemia",
+    "what is rich in iron",
+    "food for hemoglobin",
+    "meat liver buckwheat",
+    "which vitamins are needed for anemia",
+    "foods to raise hemoglobin"
+   ],
+   "a": "Iron: it is absorbed best from red meat, liver, poultry and fish; legumes, lentils, buckwheat and greens contain iron, but it is absorbed less well. Vitamin C helps absorb iron: citrus fruits, kiwi, rosehip, cabbage, bell pepper, ideally in the same meal. Vitamin B12: meat, liver, fish, eggs, dairy. Folic acid (B9): green leafy vegetables, legumes, liver. Do not start vitamin or iron tablets on your own: a blood test shows what is missing, and a doctor sets the dose. If you already have anemia, food alone usually cannot fix it."
+  },
+  {
+   "id": "tea",
+   "title": "Does tea block iron absorption?",
+   "q": [
+    "does tea block iron",
+    "coffee and iron",
+    "what reduces iron absorption",
+    "can i drink tea after meals",
+    "milk and iron"
+   ],
+   "a": "Yes: tea and coffee with meals noticeably reduce iron absorption, and so do calcium and dairy. Drink tea 1–2 hours after a meal, not with it."
+  },
+  {
+   "id": "iron_pills",
+   "title": "Can I take iron without a doctor?",
+   "q": [
+    "can i take iron without a doctor",
+    "which pills treat anemia",
+    "should i take vitamins with iron",
+    "iron supplements",
+    "how long to take iron",
+    "buy iron at the pharmacy",
+    "iron tablets"
+   ],
+   "a": "Do not start iron supplements without a blood test and a doctor. Not all anemia is caused by iron deficiency, and excess iron is harmful. The assistant does not give names or doses: a doctor chooses them based on the test."
+  },
+  {
+   "id": "periods",
+   "title": "Heavy periods and anemia",
+   "q": [
+    "heavy periods and anemia",
+    "periods and hemoglobin",
+    "long periods and weakness",
+    "a lot of blood during my period"
+   ],
+   "a": "Heavy or long periods are a common cause of iron deficiency in women. Tell a doctor or gynecologist and get a complete blood count. If the bleeding is very heavy or you feel dizzy to the point of fainting, call an ambulance (103 or 112)."
+  },
+  {
+   "id": "pregnancy",
+   "title": "Pregnancy and anemia",
+   "q": [
+    "pregnancy and anemia",
+    "i am pregnant with low hemoglobin",
+    "anemia in pregnant women",
+    "can pregnant women use the app"
+   ],
+   "a": "During pregnancy the need for iron grows, and the hemoglobin norm is lower (from 110 g/L). The app's scale was not tested on pregnant women, so it gives no photo assessment during pregnancy: you need a blood test at the prenatal clinic. Any bleeding during pregnancy is a reason to see a doctor urgently."
+  },
+  {
+   "id": "children",
+   "title": "Can I check children?",
+   "q": [
+    "can i check my child",
+    "anemia in children",
+    "my child is 3 years old",
+    "teenager anemia",
+    "for children",
+    "check my son",
+    "check my daughter",
+    "child",
+    "kids"
+   ],
+   "a": "The app does not assess children and teenagers under 18: the scale was built only on adults, and children have different hemoglobin norms and eyelid color. Take the child to a pediatrician, who will order a blood test if needed."
+  },
+  {
+   "id": "how_works",
+   "title": "How does the app work?",
+   "q": [
+    "how does the app work",
+    "why the eye",
+    "why the eyelid",
+    "how can a photo tell",
+    "what does the ei index mean",
+    "erythema index",
+    "how does the phone know from the eye",
+    "what does the app do step by step"
+   ],
+   "a": "Step by step: 1) a short survey; 2) a photo of the eye with the lower eyelid slightly pulled down (back or front camera); 3) you mark the eyelid and the white of the eye on the photo; 4) the app checks the photo: light, overexposure, sharpness, and asks for a retake if the photo is poor; 5) it measures the eyelid color (EI: how much red dominates over green; a*: redness) and uses the white of the eye to check whether the light is colored; 6) it shows a risk zone: low, medium or high; 7) it prepares a report for the doctor. Everything is calculated on the phone, without internet. The model was trained on photos of 211 adults who had a blood test."
+  },
+  {
+   "id": "sclera",
+   "title": "Why mark the white of the eye?",
+   "q": [
+    "why the white of the eye",
+    "why mark the sclera",
+    "why is the sclera needed",
+    "what is the sclera"
+   ],
+   "a": "The white of the eye (sclera) is almost white, so it shows the color of the light in the room. The app uses the sclera to check the light: if it is colored or too warm, it asks for a retake. The eyelid color is not yet corrected by the sclera, so it is better to take the photo by a window in daylight."
+  },
+  {
+   "id": "retake",
+   "title": "Why “estimate unreliable”?",
+   "q": [
+    "why is the estimate unreliable",
+    "the app asks me to retake",
+    "i can't take the photo",
+    "why is there no result",
+    "retake the photo"
+   ],
+   "a": "The app gives no answer if the photo could mislead: too dark, glare, colored light, too little of the eyelid marked, or the white of the eye in shadow. Stand by a window in daylight, without flash, pull the eyelid lower and mark only the pink part without glare."
+  },
+  {
+   "id": "photo_tips",
+   "title": "How to take the photo correctly?",
+   "q": [
+    "how to take the photo correctly",
+    "how to photograph the eye",
+    "photo tips",
+    "what light do i need",
+    "how to pull down the eyelid",
+    "how to take a picture",
+    "eye photo"
+   ],
+   "a": "In daylight by a window or under a white lamp, without flash. With a clean finger pull the lower eyelid down and look up. The pink part of the eyelid and the white of the eye must be inside the oval, with the phone 10–15 cm away. It is easier if someone else takes the photo."
+  },
+  {
+   "id": "low_result_trust",
+   "title": "Low risk, but I feel weak",
+   "q": [
+    "low risk but i feel weak",
+    "the result is low but i have symptoms",
+    "can i skip the test if the risk is low"
+   ],
+   "a": "A low photo risk does not rule out anemia. If you have weakness, shortness of breath, dizziness or heavy periods, get a complete blood count anyway: symptoms matter more than the photo estimate."
+  },
+  {
+   "id": "repeat",
+   "title": "How often should I check?",
+   "q": [
+    "how often should i check",
+    "when to repeat",
+    "can i check every day",
+    "compare results",
+    "how often can i use the app"
+   ],
+   "a": "Eyelid color does not change within a day, so frequent checks are not needed. If you want to compare, take a photo every 2–4 weeks in the same light and look at the results in “History”. With any worrying symptoms, rely on a blood test, not on the history."
+  },
+  {
+   "id": "privacy",
+   "title": "Where do my photos go?",
+   "q": [
+    "where do the photos go",
+    "is the photo saved",
+    "is the app safe",
+    "my data",
+    "privacy",
+    "will the photo go to the internet",
+    "will anyone see my photo",
+    "are my photos deleted"
+   ],
+   "a": "Nowhere. The photo is not sent to the internet or shared with anyone: it is processed only on this phone and is not saved. Only the result numbers go into the history, and a thumbnail only if you tick the box. Everything is deleted with the “Delete all history” button."
+  },
+  {
+   "id": "offline",
+   "title": "Does it work without internet?",
+   "q": [
+    "does it work without internet",
+    "do i need internet",
+    "can i use it with no internet",
+    "offline mode"
+   ],
+   "a": "Yes. Internet is needed once, to open the app for the first time. After that everything works offline: photo, result, report for the doctor and the assistant. You can save a result with “Save to history”, and it stays in the history on the phone even without internet."
+  },
+  {
+   "id": "other_causes",
+   "title": "Can weakness have other causes?",
+   "q": [
+    "weakness not from anemia",
+    "other causes of tiredness",
+    "why am i tired if my hemoglobin is normal"
+   ],
+   "a": "Yes. Tiredness can come from lack of sleep, stress, thyroid disease, infections, depression and other causes. If weakness lasts more than 2–3 weeks, see a general practitioner."
+  },
+  {
+   "id": "vegetarian",
+   "title": "Vegetarian diet and anemia",
+   "q": [
+    "i am vegetarian anemia",
+    "i don't eat meat",
+    "vegan hemoglobin",
+    "iron without meat"
+   ],
+   "a": "Without meat and fish the risk of iron and vitamin B12 deficiency is higher. Eat legumes, lentils, tofu, greens and nuts together with foods rich in vitamin C. Get a complete blood count and ask a doctor about B12."
+  }
+ ],
+ "crisis": "I am very sorry that things are so hard for you right now. You are not alone, and help is available. If there is a threat to life, call 112 or the ambulance at 103. In Kazakhstan, the free 24-hour helpline 150 supports teenagers and young people. If you can, text or call someone close to you right now."
+}

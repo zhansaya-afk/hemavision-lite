@@ -20,7 +20,7 @@
 
 <!-- 0. Старт -->
 <section class="screen" data-screen="start">
-  <div class="topbar"><span></span><button class="lang" id="lang-btn" type="button">RU | KZ</button></div>
+  <div class="topbar"><span></span><div class="langs" role="group" aria-label="Тіл / Язык / Language"><button class="lang" data-lang="kk" type="button" lang="kk">KZ</button><button class="lang" data-lang="ru" type="button" lang="ru">RU</button><button class="lang" data-lang="en" type="button" lang="en">EN</button></div></div>
   <div class="logo"><img src="assets/icons/icon-192.png" alt="" width="96" height="96"></div>
   <h1 data-i18n="start.title"></h1>
   <p class="center" data-i18n="start.subtitle"></p>
@@ -79,12 +79,17 @@
   <button class="btn pri" id="survey-next" type="button" data-i18n="survey.btn"></button>
 </section>
 
-<!-- 1б. Отказ до 5 лет -->
+<!-- 1б. Отказ: до 5 лет, 5–17 лет, беременность (шкала там не проверена) -->
 <section class="screen" data-screen="refuse" hidden>
   <div class="topbar"><button class="link" data-go="survey" type="button" data-i18n="common.back"></button><span></span></div>
-  <div class="big-icon">👶</div>
-  <h2 class="center" data-i18n="survey.refuse_u5_title"></h2>
-  <p data-i18n="survey.refuse_u5_text"></p>
+  <div class="big-icon" id="refuse-icon">👶</div>
+  <h2 class="center" id="refuse-title"></h2>
+  <p id="refuse-text"></p>
+  <p class="small" data-i18n="survey.refuse_why"></p>
+  <div class="red" id="refuse-redflag" hidden>
+    <b data-i18n="survey.redflag_title"></b>
+    <p id="refuse-redflag-text"></p>
+  </div>
   <div class="grow"></div>
   <button class="btn" data-go="start" type="button" data-i18n="common.home"></button>
 </section>

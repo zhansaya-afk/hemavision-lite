@@ -1,6 +1,6 @@
 // Отчёт для врача: страница печатается браузером в PDF (кириллица без проблем, без библиотек).
 
-import { t, num, getLang } from './i18n.js';
+import { t, num, dateLocale } from './i18n.js';
 
 function el(tag, text, cls) {
   const e = document.createElement(tag);
@@ -24,8 +24,7 @@ export function renderReport(root, r) {
   const table = el('table');
   const tb = el('tbody');
   table.append(tb);
-  const locale = getLang() === 'kk' ? 'kk-KZ' : 'ru-RU';
-  row(tb, t('rep.date'), `${r.date.toLocaleString(locale)} · HemaVision Lite ${r.appVersion}`);
+  row(tb, t('rep.date'), `${r.date.toLocaleString(dateLocale())} · HemaVision Lite ${r.appVersion}`);
   const sex = r.survey.sex === 'f' ? t('survey.sex_f') : r.survey.sex === 'm' ? t('survey.sex_m') : '—';
   row(tb, t('rep.patient'), `${Number.isFinite(r.survey.age) ? r.survey.age : '—'} / ${sex}`);
   row(tb, t('rep.zone'), t(`res.zone_${r.assess.zone}`));

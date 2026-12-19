@@ -1,14 +1,16 @@
 // AI Personalizer: офлайн-ассистент. Чистые функции, без DOM и без сети.
 //
 // 1) Личный план: правила по зоне риска по фото и ответам опроса (зону не меняют).
-// 2) Ответы на вопросы: поиск по своей базе знаний (kb/ru.json, kb/kk.json) —
-//    TF-IDF по символьным n-граммам (устойчив к падежам и опечаткам, работает для русского и казахского).
+// 2) Ответы на вопросы: поиск по своей базе знаний (kb/ru.json, kb/kk.json, kb/en.json) —
+//    TF-IDF по символьным n-граммам (устойчив к падежам и опечаткам; русский, казахский, английский).
 // 3) Безопасность раньше поиска: красные флаги в тексте вопроса → срочный совет; слабое совпадение →
 //    честное «не знаю», а не случайная тема. Названий лекарств и доз в базе нет.
 
 const KK_LETTERS = /[әғқңөұүһі]/;
+const CYRILLIC = /[а-я]/;
+const LATIN = /[a-z]/;
 
-/** Красные флаги в свободном тексте (рус./каз.). */
+/** Красные флаги в свободном тексте (рус./каз./англ.). */
 export const RED_FLAG_PATTERNS = [
   /бол[иья]\S* в груди|грудь бол|давит в груди|кеуде\S* ауыр|кеудем ауыр|кеуде тұс|жүрег\S* шанш|жүрек тұс/,
   /обморок|потерял\S* сознани|теряю сознани|есін\S* тан|есінен тан|есім\S* айырыл/,
@@ -17,6 +19,14 @@ export const RED_FLAG_PATTERNS = [
   /сильн\S* кровотечени|кровотечени\S* не останавлива|кровь не останавлива|қан тоқтамай|көп қан кет/,
   /одышка в покое|задыхаюсь|не могу дышать|тыныс ала алмай|тыныс\S* тарыл/,
   /беремен\S*.*кровотечени|кровотечени\S*.*беремен|жүкті\S*.*қан кет/,
+  // английский (М7): те же группы — грудь, обморок, кровь, дыхание, кровотечение при беременности
+  /chest pain|pain in (my |the )?chest|chest (hurts|hurting|tightness|pressure)|pressure in (my |the )?chest|heart (hurts|pain)/,
+  /\bfaint(ed|ing)?\b|passed out|pass out|lost consciousness|blacked out/,
+  /vomit\S* blood|throwing up blood|blood in (my )?vomit/,
+  /black stool|blood in (my |the )?(stool|poo|poop)|bloody stool|black poo/,
+  /heavy bleeding|severe bleeding|bleeding (won t|will not|doesn t|does not) stop|can t stop (the )?bleeding/,
+  /short\S* of breath at rest|can t breathe|cannot breathe|struggling to breathe|hard to breathe|difficulty breathing/,
+  /pregnan\S*.*bleed|bleed\S*.*pregnan/,
 ];
 
 // Служебные слова не несут темы: без них «как», «можно», «какая» не тянут вопрос к случайной теме.
@@ -26,13 +36,17 @@ export const STOPWORDS = new Set((
   'за из от до для при про или если уже еще ещё очень всё все весь там тут так вот бывает есть быть будет ' +
   'сколько чем чего кто кого себя свой свою ' +
   'және мен сен сіз ол біз олар бұл осы сол не неге қалай қайда қашан қандай ма ме ба бе па пе бола болады ' +
-  'керек ме ғой да де мен менің сенің оның маған саған бар жоқ'
+  'керек ме ғой да де мен менің сенің оның маған саған бар жоқ ' +
+  'a an the and or but is are am was were be been do does did i me my you your it its this that what how ' +
+  'why when where which who can could should would will to of in on for with at by from about if so not ' +
+  'no yes there have has had any some get much many often just also than then'
 ).split(' '));
 
 /** Мысли о самоубийстве или самоповреждении — отдельный ответ с поддержкой и телефонами помощи. */
 export const CRISIS_PATTERNS = [
   /не хочу жить|покончить с собой|суицид|убить себя|покончу с собой|жить не хочется|нет смысла жить|порезать себя/,
   /өмір сүргім келмейді|өзімді өлтір|өмірдің мәні жоқ|өзіме қол жұмса|суицид/,
+  /don t want to live|kill myself|suicid|end my life|want to die|hurt myself|harm myself|self harm|no reason to live/,
 ];
 
 export function isCrisis(text) {
@@ -49,7 +63,14 @@ export function normalize(text) {
     .replace(/\s+/g, ' ');
 }
 
-export const detectLang = (text, fallback = 'ru') => (KK_LETTERS.test(normalize(text)) ? 'kk' : fallback);
+/** Язык вопроса: казахские буквы → kk; кириллица → ru (или kk, если интерфейс казахский); только латиница → en. */
+export function detectLang(text, fallback = 'ru') {
+  const s = normalize(text);
+  if (KK_LETTERS.test(s)) return 'kk';
+  if (CYRILLIC.test(s)) return fallback === 'kk' ? 'kk' : 'ru';
+  if (LATIN.test(s)) return 'en';
+  return fallback;
+}
 
 // Порядок слов свободный: «сильно болит грудь», «кеудем қатты ауырып тұр». Слово боли и место —
 // не дальше 3 слов друг от друга, поэтому «кормлю грудью, болит голова» срочным не считается.
@@ -161,14 +182,15 @@ export function search(index, question, k = 3) {
 export const THRESHOLD = 0.22;
 
 /**
- * Ответ на вопрос. indexes = { ru, kk }; ctx = { lang, dynamic(id, lang) → текст }.
+ * Ответ на вопрос. indexes = { ru, kk, en }; ctx = { lang, dynamic(id, lang) → текст }.
  * Возвращает { type: 'urgent' | 'topic' | 'fallback', lang, id?, text, score?, suggestions: [id] }.
  */
 export function answer(indexes, question, ctx = {}) {
   const first = answerIn(indexes, question, ctx, detectLang(question, ctx.lang || 'ru'));
   if (first.type === 'crisis' || first.type === 'urgent') return first;
   if (first.type !== 'fallback' || !normalize(question)) return first;
-  // казахский вопрос без особых букв («балама 4 жас») — пробуем другую базу
+  // казахский вопрос без особых букв («балама 4 жас») — пробуем другую кириллическую базу
+  if (first.lang === 'en') return first;
   const other = first.lang === 'ru' ? 'kk' : 'ru';
   if (!indexes[other]) return first;
   const second = answerIn(indexes, question, ctx, other);

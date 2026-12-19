@@ -1,6 +1,6 @@
 // HemaVision Lite: экраны, состояние сеанса, связь модулей. Всё считается на телефоне, сети нет.
 
-import { loadI18n, t, tIn, applyI18n, setLang, getLang, num } from './src/i18n.js';
+import { loadI18n, t, tIn, applyI18n, setLang, getLang, num, dateLocale } from './src/i18n.js';
 import { evaluateSurvey, advice, asksFemaleQuestions, validAge, SYMPTOMS, RED_FLAGS } from './src/personalizer.js';
 import { startCamera, stopCamera, checkFrame, capture, loadFile } from './src/camera.js';
 import { createRoi } from './src/roi.js';
@@ -11,7 +11,7 @@ import { renderReport } from './src/report.js';
 import { addRecord, listRecords, clearRecords } from './src/store.js';
 import { buildIndex, answer, personalPlan } from './src/assistant.js';
 
-export const APP_VERSION = '1.2.9';
+export const APP_VERSION = '1.3.0';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -449,7 +449,7 @@ async function renderHistory() {
   $('#hist-chart').replaceChildren(recs.length ? chart(recs) : '');
   $('#hist-empty').hidden = recs.length > 0;
   $('#hist-delete').hidden = recs.length === 0;
-  const locale = getLang() === 'kk' ? 'kk-KZ' : 'ru-RU';
+  const locale = dateLocale();
   const list = $('#hist-list');
   list.replaceChildren();
   for (const r of [...recs].reverse()) {
@@ -560,8 +560,8 @@ $('#asst-back').addEventListener('click', () => show(beforeAssistant));
 
 /* ---------- язык, установка, офлайн ---------- */
 
-$('#lang-btn').addEventListener('click', () => {
-  setLang(getLang() === 'ru' ? 'kk' : 'ru');
+for (const b of $$('[data-lang]')) b.addEventListener('click', () => {
+  setLang(b.dataset.lang);
   installHint();
   if (current === 'survey') renderSurvey();
   if (current === 'result') renderResult();
@@ -599,8 +599,8 @@ async function registerSW() {
 async function main() {
   await loadI18n();
   setLang(getLang());
-  const kbs = await Promise.all(['ru', 'kk'].map((l) => fetch(`kb/${l}.json`).then((x) => x.json())));
-  state.kb = { ru: buildIndex(kbs[0]), kk: buildIndex(kbs[1]) };
+  const kbs = await Promise.all(['ru', 'kk', 'en'].map((l) => fetch(`kb/${l}.json`).then((x) => x.json())));
+  state.kb = { ru: buildIndex(kbs[0]), kk: buildIndex(kbs[1]), en: buildIndex(kbs[2]) };
   const r = await fetch('model/model.json');
   state.model = await r.json();
   const errs = validateModel(state.model);

@@ -1,6 +1,6 @@
 // HemaVision Lite: экраны, состояние сеанса, связь модулей. Всё считается на телефоне, сети нет.
 
-import { loadI18n, t, tIn, applyI18n, setLang, getLang, num } from './src/i18n.js';
+import { loadI18n, t, tIn, applyI18n, setLang, getLang, num, dateLocale } from './src/i18n.js';
 import { evaluateSurvey, advice, asksFemaleQuestions, validAge, SYMPTOMS, RED_FLAGS } from './src/personalizer.js';
 import { startCamera, stopCamera, checkFrame, capture, loadFile } from './src/camera.js';
 import { createRoi } from './src/roi.js';
@@ -11,7 +11,7 @@ import { renderReport } from './src/report.js';
 import { addRecord, listRecords, clearRecords } from './src/store.js';
 import { buildIndex, answer, personalPlan } from './src/assistant.js';
 
-export const APP_VERSION = '1.2.9';
+export const APP_VERSION = '1.3.0';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -40,7 +40,7 @@ function show(name) {
   current = name;
   for (const s of $$('.screen')) s.hidden = s.dataset.screen !== name;
   window.scrollTo(0, 0);
-  const enter = { survey: renderSurvey, camera: enterCamera, history: renderHistory, assistant: enterAssistant };
+  const enter = { survey: renderSurvey, refuse: renderRefuse, camera: enterCamera, history: renderHistory, assistant: enterAssistant };
   if (enter[name]) enter[name]();
 }
 
@@ -100,7 +100,7 @@ function renderSurvey() {
   const ev = evaluateSurvey(state.survey);
   const notes = $('#survey-notes');
   notes.replaceChildren();
-  for (const k of ev.notes) {
+  for (const k of ev.refuse ? [`${ev.refuse}_title`] : ev.notes) {
     const p = document.createElement('p');
     p.className = 'warn';
     p.textContent = t(k);
@@ -127,6 +127,21 @@ $('#survey-next').addEventListener('click', () => {
   state.surveyEval = evaluateSurvey(state.survey);
   show(state.surveyEval.refuse ? 'refuse' : 'howto');
 });
+
+const REFUSE_ICON = { 'survey.refuse_u5': '👶', 'survey.refuse_minor': '🧒', 'survey.refuse_pregnant': '🤰' };
+
+/** Экран отказа: зону риска не выдаём, фото не снимаем; красные флаги показываем всё равно. */
+function renderRefuse() {
+  const ev = state.surveyEval;
+  if (!ev || !ev.refuse) return;
+  $('#refuse-icon').textContent = REFUSE_ICON[ev.refuse] || '⚠️';
+  $('#refuse-title').textContent = t(`${ev.refuse}_title`);
+  $('#refuse-text').textContent = t(`${ev.refuse}_text`);
+  $('#refuse-redflag').hidden = !ev.redFlags.length;
+  if (ev.redFlags.length) {
+    $('#refuse-redflag-text').textContent = t('survey.redflag_text', { symptom: ev.redFlags.map((k) => t(`survey.flag_${k}`)).join(', ') });
+  }
+}
 
 /* ---------- камера ---------- */
 
@@ -434,7 +449,7 @@ async function renderHistory() {
   $('#hist-chart').replaceChildren(recs.length ? chart(recs) : '');
   $('#hist-empty').hidden = recs.length > 0;
   $('#hist-delete').hidden = recs.length === 0;
-  const locale = getLang() === 'kk' ? 'kk-KZ' : 'ru-RU';
+  const locale = dateLocale();
   const list = $('#hist-list');
   list.replaceChildren();
   for (const r of [...recs].reverse()) {
@@ -545,8 +560,8 @@ $('#asst-back').addEventListener('click', () => show(beforeAssistant));
 
 /* ---------- язык, установка, офлайн ---------- */
 
-$('#lang-btn').addEventListener('click', () => {
-  setLang(getLang() === 'ru' ? 'kk' : 'ru');
+for (const b of $$('[data-lang]')) b.addEventListener('click', () => {
+  setLang(b.dataset.lang);
   installHint();
   if (current === 'survey') renderSurvey();
   if (current === 'result') renderResult();
@@ -584,8 +599,8 @@ async function registerSW() {
 async function main() {
   await loadI18n();
   setLang(getLang());
-  const kbs = await Promise.all(['ru', 'kk'].map((l) => fetch(`kb/${l}.json`).then((x) => x.json())));
-  state.kb = { ru: buildIndex(kbs[0]), kk: buildIndex(kbs[1]) };
+  const kbs = await Promise.all(['ru', 'kk', 'en'].map((l) => fetch(`kb/${l}.json`).then((x) => x.json())));
+  state.kb = { ru: buildIndex(kbs[0]), kk: buildIndex(kbs[1]), en: buildIndex(kbs[2]) };
   const r = await fetch('model/model.json');
   state.model = await r.json();
   const errs = validateModel(state.model);

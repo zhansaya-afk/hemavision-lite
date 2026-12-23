@@ -20,8 +20,8 @@ It does not measure hemoglobin.
 
 | Step | What to do | What you will see |
 |---|---|---|
-| 1 | Open **https://zhansaya-afk.github.io/hemavision-lite/** on a phone or laptop | Start screen, RU / KZ switch |
-| 2 | Fill in the survey (age, sex, complaints) | Children under 5 are refused; red flags send the user to a doctor |
+| 1 | Open **https://zhansaya-afk.github.io/hemavision-lite/** on a phone or laptop | Start screen, KZ / RU / EN switch |
+| 2 | Fill in the survey (age, sex, complaints) | Under-18s and pregnant women are refused (no zone); red flags send the user to a doctor |
 | 3 | Take a photo of the eyelid or press "Upload photo" | Camera: oval frame and live light and blur check. An uploaded photo is checked after marking (step 5) |
 | 4 | Trace the pink part of the lower eyelid with a finger and tap the white of the eye (diagram on screen) | Which tissue the answer is based on |
 | 5 | See the result and open "Report for the doctor" | Quality check (overexposure, coloured light, blur; a bad photo gets "estimate unreliable" with no numbers), then a low / medium / high zone without a hemoglobin number; PDF via print |
@@ -49,7 +49,7 @@ the code is open at **[github.com/zhansaya-afk/jjghg](https://github.com/zhansay
 | Two-tissue model, evaluated only on unseen patients (`scripts/evaluate.py`) | Both models are trained on the same open Eyes-defy dataset; the app uses a simplified eyelid-only scale (see "Honest numbers") |
 | Country effect: research core AUC 0.87 overall, ≈ 0.78 within one country | This is why the app and its reports say that smartphone accuracy is not verified |
 | Phantom experiment: 4 phones × 3 lights ([docs/phantom](https://github.com/zhansaya-afk/jjghg/tree/main/docs/phantom)), the main test **failed** | Hence the coloured-light check on the white of the eye and the "retake" refusal under coloured light |
-| AI Personalizer built on rules and a knowledge base (RU + KZ), pilot protocol | The app has its own light offline version of the assistant (22 topics, RU/KZ) |
+| AI Personalizer built on rules and a knowledge base (RU + KZ), pilot protocol | The app has its own light offline version of the assistant (22 topics, RU/KZ/EN) |
 
 ## Try it in 1 minute
 
@@ -72,7 +72,7 @@ The eye in the screenshots is a drawing, not a photo of a person. The interface 
 
 ```
 index.html ─ app.js (screens, session state)
-  ├─ src/personalizer.js  survey: refusal under 5, red flags, notes (teenagers, pregnancy)
+  ├─ src/personalizer.js  survey: refusal under 18 and in pregnancy, red flags
   ├─ src/assistant.js     personal plan + assistant: search over kb/*.json, red flags
   ├─ src/camera.js        rear camera, oval frame, capture; fallback: file upload
   ├─ src/quality.js       light, overexposure, sharpness (Laplacian), is the eyelid visible, light colour from the sclera
@@ -101,9 +101,9 @@ and is tested, but does not affect the answer: it does not currently protect aga
 
 After the result the app builds a **personal plan** (`src/assistant.js → personalPlan`): rules based on the risk zone
 and survey answers. Red flags come first, then when to get a blood test, what to tell the doctor (heavy periods,
-pregnancy, adolescence), no self-treatment with iron, nutrition, the report for the doctor. **Survey answers never change the photo-based zone.**
+possible pregnancy), no self-treatment with iron, nutrition, the report for the doctor. **Survey answers never change the photo-based zone.**
 
-The **assistant** answers questions from its knowledge base (`kb/ru.json`, `kb/kk.json`, 22 topics, Russian and Kazakh):
+The **assistant** answers questions from its knowledge base (`kb/ru.json`, `kb/kk.json`, `kb/en.json`, 22 topics, Russian, Kazakh and English):
 - semantic search: TF-IDF over character 3–4-grams with an "anchor": a topic is considered only if it shares
   a word stem with the question; the answer language follows the question language;
 - safety before search: red flags in the question (chest pain, fainting, blood in stool,
@@ -191,7 +191,7 @@ How to read this honestly:
 - Not a diagnosis and not a hemoglobin measurement.
 - The scale is built on photos of adults taken with a macro lens (AUC 0.65 on them, no signal within India); not verified on smartphones.
 - Yellow light, flash, make-up and eye inflammation distort colour.
-- Children under 5 are refused. Teenagers and pregnant women get a warning "the result is less reliable".
+- Children and teenagers under 18 and pregnant women are refused without a zone: the scale was not tested on them.
 
 ## Roadmap
 
@@ -199,7 +199,7 @@ Done:
 
 - [x] Research on the open Eyes-defy dataset: colour formulas, segmentation, model, patient-level evaluation ([jjghg](https://github.com/zhansaya-afk/jjghg)).
 - [x] Phantom experiment: 4 phones × 3 lights, the main test failed, hence the refusal under coloured light.
-- [x] Offline RU/KZ app: quality check, risk scale, report for the doctor, history, assistant ([CHANGELOG](CHANGELOG.md)).
+- [x] Offline RU/KZ/EN app: quality check, risk scale, report for the doctor, history, assistant ([CHANGELOG](CHANGELOG.md)).
 - [x] Interviews with health workers: a doctor, nurses, a lab technician.
 - [x] Found and removed the country confound from the scale (v1.2.9).
 

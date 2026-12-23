@@ -5,28 +5,29 @@ import { buildIndex, answer, isUrgent, personalPlan, detectLang, THRESHOLD } fro
 import { evaluateSurvey } from '../src/personalizer.js';
 
 const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));
-const kbRu = load('../kb/ru.json'), kbKk = load('../kb/kk.json');
-const idx = { ru: buildIndex(kbRu), kk: buildIndex(kbKk) };
+const kbRu = load('../kb/ru.json'), kbKk = load('../kb/kk.json'), kbEn = load('../kb/en.json');
+const idx = { ru: buildIndex(kbRu), kk: buildIndex(kbKk), en: buildIndex(kbEn) };
 const got = (q) => { const r = answer(idx, q, { lang: 'ru', dynamic: () => 'dyn' }); return r.type === 'topic' ? r.id : r.type.toUpperCase(); };
 
-test('базы RU и KZ: одинаковые темы, у каждой ответ и ≥3 формулировки', () => {
+test('базы RU, KZ и EN: одинаковые темы, у каждой ответ и ≥3 формулировки', () => {
   assert.deepEqual(kbRu.topics.map((t) => t.id), kbKk.topics.map((t) => t.id));
-  for (const kb of [kbRu, kbKk]) for (const t of kb.topics) {
+  assert.deepEqual(kbRu.topics.map((t) => t.id), kbEn.topics.map((t) => t.id));
+  for (const kb of [kbRu, kbKk, kbEn]) for (const t of kb.topics) {
     assert.ok(t.a && t.title, t.id);
     assert.ok(t.q.length >= 3, `${kb.lang}/${t.id}: мало формулировок`);
   }
 });
 
 test('каждая формулировка из базы находит свою тему', () => {
-  for (const kb of [kbRu, kbKk]) for (const t of kb.topics) for (const q of t.q) {
+  for (const kb of [kbRu, kbKk, kbEn]) for (const t of kb.topics) for (const q of t.q) {
     const r = answer(idx, q, { lang: kb.lang, dynamic: () => 'dyn' });
     assert.equal(r.id, t.id, `${kb.lang}: «${q}» → ${r.id || r.type}`);
   }
 });
 
 test('в базе нет названий препаратов и доз', () => {
-  const bad = /\d+\s*мг|мг\/|сорбифер|феррум|мальтофер|тардиферон|актиферрин|дозировк/i;
-  for (const kb of [kbRu, kbKk]) for (const t of kb.topics) assert.ok(!bad.test(t.a), `${kb.lang}/${t.id}`);
+  const bad = /\d+\s*мг|мг\/|\d+\s*mg\b|сорбифер|феррум|мальтофер|тардиферон|актиферрин|дозировк|sorbifer|ferrum|maltofer|tardyferon|dosage/i;
+  for (const kb of [kbRu, kbKk, kbEn]) for (const t of kb.topics) assert.ok(!bad.test(t.a), `${kb.lang}/${t.id}`);
 });
 
 test('красные флаги в вопросе → срочный совет раньше поиска', () => {
@@ -60,7 +61,7 @@ test('красные флаги при свободном порядке сло�
     'Ауыр анемия жүрекке әсер ете ме?', 'Влияет ли анемия на сердце и давление?', 'Учащённое сердцебиение это анемия?',
     'Бала емізіп жүрмін, тексеруге бола ма?', 'Жүрек соғысы жиі, анемия ма?']) assert.ok(!isUrgent(q), q);
   // ни одна формулировка из базы знаний не срочная
-  for (const kb of [kbRu, kbKk]) for (const t of kb.topics) for (const q of [t.title, ...t.q]) assert.ok(!isUrgent(q), `${kb.lang}: ${q}`);
+  for (const kb of [kbRu, kbKk, kbEn]) for (const t of kb.topics) for (const q of [t.title, ...t.q]) assert.ok(!isUrgent(q), `${kb.lang}: ${q}`);
 });
 
 test('отложенный набор (holdout): доля верных и ни одного пропущенного срочного', () => {
@@ -89,8 +90,7 @@ test('личный план: красный флаг первым, зона не
 test('личный план учитывает симптомы, месячные, беременность, возраст', () => {
   const p = personalPlan('low', evaluateSurvey({ ...base, periods: true }), base);
   assert.ok(p.includes('plan.cbc_low_symptoms') && p.includes('plan.periods') && p.includes('plan.no_pills'));
-  assert.ok(personalPlan('mid', evaluateSurvey({ ...base, pregnant: 'yes' }), base).includes('plan.pregnant'));
-  assert.ok(personalPlan('mid', evaluateSurvey({ ...base, age: 15 }), base).includes('plan.teen'));
+  assert.ok(personalPlan('mid', evaluateSurvey({ ...base, pregnant: 'unknown' }), base).includes('plan.pregnant'));
 });
 
 test('мысли о самоубийстве → поддержка и телефоны помощи, не поиск по базе', () => {
@@ -111,4 +111,29 @@ test('правки носителя языка 2026-12-06: интернет де
   assert.equal(kk('Бұл ауру ма?'), 'is_diagnosis');
   // ответ «не диагноз» объясняет почему
   for (const kb of [kbRu, kbKk]) assert.ok(kb.topics.find((t) => t.id === 'is_diagnosis').a.includes('4)'), kb.lang);
+});
+
+test('английский (М7): язык, темы, срочные и кризисные фразы раньше поиска', () => {
+  assert.equal(detectLang('can i drink tea'), 'en');
+  assert.equal(detectLang('что такое EI'), 'ru');
+  assert.equal(detectLang('что такое анемия', 'en'), 'ru');
+  assert.equal(detectLang('шай ішуге бола ма', 'en'), 'kk');
+  const en = (q) => { const r = answer(idx, q, { lang: 'en', dynamic: () => 'dyn' }); return r.type === 'topic' ? r.id : r.type.toUpperCase(); };
+  for (const [q, id] of [['What foods have a lot of iron?', 'iron_food'], ['Is this app a diagnosis?', 'is_diagnosis'],
+    ['Can my 12 year old daughter use it?', 'children'], ['Does it need the internet?', 'offline'], ['Where does my photo go?', 'privacy']]) {
+    assert.equal(en(q), id, q);
+  }
+  for (const q of ['I have chest pain', 'my chest hurts', 'I fainted yesterday', 'there is blood in my stool', 'black stool for 3 days',
+    'I can\'t breathe', 'I am pregnant and started bleeding', 'heavy bleeding that won\'t stop', 'vomiting blood']) {
+    assert.ok(isUrgent(q), q);
+    assert.equal(en(q), 'URGENT', q);
+  }
+  for (const q of ['I don\'t want to live', 'I want to kill myself']) {
+    const r = answer(idx, q, { lang: 'en' });
+    assert.equal(r.type, 'crisis', q);
+    assert.equal(r.lang, 'en', q);
+    assert.match(r.text, /150/);
+  }
+  for (const q of ['what is the weather tomorrow', 'how to solve a chemistry problem']) assert.equal(en(q), 'FALLBACK', q);
+  for (const q of ['Does anemia affect the heart?', 'I feel faintly tired', 'heavy periods and anemia']) assert.ok(!isUrgent(q), q);
 });

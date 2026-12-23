@@ -16,6 +16,12 @@ It does not measure hemoglobin.
 - Flow: short survey → camera with quality check → mark the eyelid and the white of the eye → colour indices → risk zone → report for the doctor (PDF) → history.
 - Interface languages: Kazakh and Russian.
 
+## The problem
+
+In Kazakhstan about 28.7% of women aged 15–49 have anemia (WHO estimate, 2019). In villages the hard part is getting to a blood test:
+a nurse at a district hospital in the Karaganda region wrote to us that of the 30–40 people she refers each month, 20–25 are tested.
+The barriers she named are distance, time and money. HemaVision is meant to help a village nurse decide who should get a blood test first.
+
 ## For judges and mentors: check it in 2 minutes
 
 | Step | What to do | What you will see |
@@ -39,7 +45,7 @@ This is risk screening, not a diagnosis: at medium and high risk the app advises
 
 ## Research base: repository [jjghg](https://github.com/zhansaya-afk/jjghg)
 
-HemaVision Lite is the mobile part of the project. Before it, the team spent several months on research in Python;
+HemaVision Lite is the mobile part of the project. Before it came a research stage in Python (autumn 2026);
 the code is open at **[github.com/zhansaya-afk/jjghg](https://github.com/zhansaya-afk/jjghg)**:
 
 | In the research (Python, Google Colab) | How it relates to the app |
@@ -168,7 +174,8 @@ How to read this honestly:
   an anemia feature, and it is also the most light-sensitive. L\* had the sign opposite to physiology (darker eyelid → higher risk).
   Country alone gives AUC 0.74, almost all of the old 0.79. The new scale is more honest: both coefficients have the sign
   "paler → higher risk", and its AUC does not rely on the country.
-- The zones are now in order: 26% → 38% → 74% anemia. The price is low specificity: at sensitivity 0.80
+- The zones are now in order: 26% → 38% → 74% anemia. "Low risk" is not "healthy": 26% of the people in the low zone had anemia,
+  and within India 68% (17 of 25), the same as in the medium zone. The other price is low specificity: at sensitivity 0.80
   the scale advises a blood test to many healthy people. For screening this is an acceptable error, but not a reason to boast about accuracy.
 - Within India there is no colour signal for any feature set (a model trained only on India gives AUC ≈ 0.5).
   We do not know why: different frames, a different share of anemia, different skin. So transfer to Kazakhstan is not guaranteed.
@@ -209,7 +216,7 @@ Next:
 - [ ] Tissue marking: avoid accidental marks when zooming, first-use hint.
 - [ ] Automatic suggestion of the eyelid and sclera (the person only confirms). Checked without people on 83 open phone photos
       with doctors' masks (Apache 2.0): overlap with the mask (IoU).
-- [ ] Ethics committee application through a medical partner. A physician has agreed orally to lead the pilot; the written agreement is pending.
+- [ ] Ethics committee application through a medical partner. A physician has agreed orally to support the pilot; the written agreement is pending.
 - [ ] Pilot: consecutive adults until 30 anemia cases are reached (≈ 120–140 people),
       ordinary phone photo and a complete blood count on the same day, model frozen. We compute AUC,
       sensitivity and specificity on the phone. Stop rule set in advance: sensitivity < 80% or specificity < 70% → do not deploy.
@@ -227,27 +234,26 @@ Team **PowerGirls**, Nazarbayev Intellectual School of Karaganda:
 | Kirill Nabiyev | scientific supervisor |
 
 What the team did itself: chose the problem and the format (risk screening, not diagnosis; offline; Kazakh language),
-interviewed health workers and corresponded with medical universities, shot the phantom experiment on 4 phones,
-ran model training and evaluation in Google Colab, tested the app on our own phones,
-corrected the assistant's Kazakh answers as native speakers, and builds the business model. Code changes enter
-the repository only with the team's consent (since December, through pull requests that the team merges).
+interviewed health workers, shot the phantom experiment on 4 phones, ran training and evaluation of the research model in Google Colab,
+tested the app on our own phones, corrected the assistant's Kazakh answers as native speakers, and set the assumptions of the business model.
 
 ## How we used AI
 
-We say it openly because it is visible in the history: commits authored by **"Claude"** were made by AI.
+Commits authored by **"Claude"** were made by AI, so anyone can check this section against the history.
 
 - **Tool:** Claude Code (Anthropic), an AI programming assistant.
-- **What the AI did:** wrote the app code and tests from the team's tasks, ported formulas from the research
-  Python code, wrote first drafts of texts (Russian assistant answers, Kazakh translation, README, this English version),
-  proposed calculations.
-- **What the team did:** set the tasks, made the decisions, checked results on phones, corrected
-  the Kazakh language, approved every code change. Interviews, correspondence and the finance model were done by the team.
-- **What the AI did not do:** it did not invent data or numbers. Accuracy comes only from an executed script
-  ([`model/metrics.md`](model/metrics.md)) on an open dataset. There is no personal data in the repository.
-- **There is no neural-network chatbot inside the app.** The assistant is a search over a ready knowledge base (`kb/*.json`),
-  the risk scale is a logistic regression on 2 colour features. Everything runs on the phone without internet.
-- **Not yet checked by a medical professional:** the assistant's answers have not been reviewed by a doctor; the Kazakh
-  interface texts were written by AI, and a native speaker has so far checked only the assistant.
+- **What the AI did:** wrote the app code and tests from the team's tasks; trained and compared the versions of the app's risk scale
+  with scripts in `tools/`; helped with calculations, including the finance model; drafted texts (the assistant's answers,
+  the interface, the Kazakh translation, the README, letters and competition documents).
+- **What the team did:** chose the problem, set the tasks, interviewed health workers, shot the phantom experiment,
+  tested the app on phones, corrected the assistant's Kazakh answers, chose which version of the risk scale to use,
+  and decided what goes into the app. Since December, changes enter through pull requests that the team merges.
+- **Where the numbers come from:** accuracy comes from a script run on an open dataset ([`model/metrics.md`](model/metrics.md)),
+  not from AI-generated text. There is no patient data in the repository.
+- **There is no neural-network chatbot inside the app.** The assistant searches a ready knowledge base (`kb/*.json`),
+  and the risk scale is a logistic regression on 2 color features. Everything runs on the phone without internet.
+- **Not checked yet:** a doctor has not reviewed the assistant's answers, and a native speaker has checked only
+  the assistant's Kazakh, not the Kazakh interface.
 
 ## Code, libraries, data
 

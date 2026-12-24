@@ -75,7 +75,7 @@
  "cam.lid_ok": "Eyelid: visible",
  "cam.lid_bad": "Pull the eyelid lower: too little pink area",
  "cam.btn_shoot": "Take photo",
- "cam.btn_shoot_wait": "Waiting for green indicators…",
+ "cam.btn_shoot_wait": "Wait for the green dots…",
  "cam.btn_upload": "Upload photo",
  "cam.btn_switch": "Switch camera",
  "cam.to_front": "🤳 Switch to front camera",
@@ -90,9 +90,8 @@
  "qc.fail_title": "The photo is not suitable for assessment",
  "qc.fail_reason": "Reason: {reason}",
  "qc.fail_btn": "Retake",
- "roi.title": "Mark the eyelid and the white of the eye",
- "roi.step1": "Step 1. Swipe your finger along the pink inner part of the lower eyelid (conjunctiva), not the skin",
- "roi.step2": "Step 2. Tap the white of the eye, beside the iris, not the dark circle",
+ "roi.step1": "Step 1. Swipe your finger along the pink strip of the lower eyelid, end to end",
+ "roi.step2": "Step 2. Tap the white part of the eye, beside the colored circle",
  "roi.tip_zoom": "You can zoom in with two fingers",
  "roi.tip_avoid": "Avoid eyelashes, skin and glare",
  "roi.btn_undo": "Undo stroke",
@@ -225,5 +224,9 @@
  "asst.result_na": "There is no estimate for the last photo: the photo may have distorted the color. Retake it following the tips.",
  "asst.result_sym": "You marked: {list}.",
  "start.btn_assistant": "Questions about anemia",
- "roi.err_sclera_miss": "The mark does not seem to be on the white of the eye. Tap the whitest part of the eye beside the iris, not the dark circle."
+ "roi.err_sclera_miss": "The mark does not seem to be on the white of the eye. Tap the whitest part of the eye beside the iris, not the dark circle.",
+ "cam.hint_lid": "Pull the lower eyelid down. Move the phone closer so the eye fills the oval",
+ "cam.hint_ok": "Good! Hold still and tap “Take photo”",
+ "roi.all_done": "All marked. Tap “Done”",
+ "roi.tip_move": "Missed? Tap again and the blue circle will move there."
 }

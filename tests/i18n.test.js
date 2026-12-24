@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { joinReasons } from '../src/i18n.js';
 
 const load = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 const LANGS = ['ru', 'kk', 'en'];
@@ -48,4 +49,17 @@ test('каждый ключ текста, который берёт код, ес
 test('офлайн-кэш содержит файлы всех трёх языков', () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   for (const l of LANGS) for (const p of [`i18n/${l}.json`, `kb/${l}.json`]) assert.ok(sw.includes(`'${p}'`), p);
+});
+
+test('причины отказа склеиваются без «.;» и «..» на всех языках, для любой пары причин', () => {
+  const quality = readFileSync(new URL('../src/quality.js', import.meta.url), 'utf8');
+  const keys = [...new Set([...quality.matchAll(/reasons\.push\('([^']+)'\)/g)].map((m) => m[1]))];
+  assert.ok(keys.length >= 6);
+  for (const l of LANGS) {
+    for (const a of keys) for (const b of keys) {
+      const list = a === b ? [a] : [a, b];
+      const s = dicts[l]['res.advice_na'].replace('{reason}', joinReasons(list.map((k) => dicts[l][k])));
+      assert.ok(!/\.\s*[;.,]/.test(s), `${l}: ${s}`);
+    }
+  }
 });

@@ -1,6 +1,6 @@
 // Отчёт для врача: страница печатается браузером в PDF (кириллица без проблем, без библиотек).
 
-import { t, num, dateLocale } from './i18n.js';
+import { t, num, dateLocale, joinReasons } from './i18n.js';
 
 function el(tag, text, cls) {
   const e = document.createElement(tag);
@@ -37,7 +37,7 @@ export function renderReport(root, r) {
     row(tb, t('rep.ref'), t('rep.ref_value'));
     row(tb, t('rep.quality'), t(r.quality === 'good' ? 'res.quality_good' : 'res.quality_fair'));
   } else {
-    row(tb, t('rep.quality'), r.assess.reasons.map((k) => t(k)).join('; '));
+    row(tb, t('rep.quality'), `${joinReasons(r.assess.reasons.map((k) => t(k)))}.`);
   }
   row(tb, t('rep.symptoms'), r.surveyEval.symptoms.length ? r.surveyEval.symptoms.map((k) => t(`survey.sym_${k}`)).join(', ') : t('res.symptoms_none'));
   row(tb, t('rep.redflags'), r.surveyEval.redFlags.length ? r.surveyEval.redFlags.map((k) => t(`survey.flag_${k}`)).join(', ') : t('rep.none'));

@@ -45,6 +45,11 @@ export function applyI18n(root = document) {
   }
 }
 
+/** Причины отказа одной строкой: каждая — своё предложение; точку в конце ставит шаблон (иначе «.;» и «..»). */
+export function joinReasons(texts) {
+  return texts.map((s) => s.trim().replace(/\.$/, '')).join('. ');
+}
+
 /** Локаль для дат. */
 export const dateLocale = (l = lang) => ({ kk: 'kk-KZ', ru: 'ru-RU', en: 'en-GB' }[l] || 'ru-RU');
 

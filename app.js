@@ -1,6 +1,6 @@
 // HemaVision Lite: экраны, состояние сеанса, связь модулей. Всё считается на телефоне, сети нет.
 
-import { loadI18n, t, tIn, applyI18n, setLang, getLang, num, dateLocale } from './src/i18n.js';
+import { loadI18n, t, tIn, applyI18n, setLang, getLang, num, dateLocale, joinReasons } from './src/i18n.js';
 import { evaluateSurvey, advice, asksFemaleQuestions, validAge, SYMPTOMS, RED_FLAGS } from './src/personalizer.js';
 import { startCamera, stopCamera, checkFrame, capture, loadFile } from './src/camera.js';
 import { createRoi } from './src/roi.js';
@@ -11,7 +11,7 @@ import { renderReport } from './src/report.js';
 import { addRecord, listRecords, clearRecords } from './src/store.js';
 import { buildIndex, answer, personalPlan } from './src/assistant.js';
 
-export const APP_VERSION = '1.3.0';
+export const APP_VERSION = '1.3.1';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -198,7 +198,9 @@ async function enterCamera() {
     for (const id of ['light', 'sharp', 'lid']) setInd(id, ...IND[id][r[id]]);
     const allOk = r.light === 'ok' && r.sharp === 'ok' && r.lid === 'ok';
     const firstBad = ['light', 'lid', 'sharp'].find((id) => r[id] !== 'ok');
-    $('#cam-hint').textContent = firstBad ? t(IND[firstBad][r[firstBad]][1]) : '';
+    // одно действие словами; текст меняем, только когда он другой: иначе экранный диктор читал бы его каждые 400 мс
+    const hint = t(!firstBad ? 'cam.hint_ok' : firstBad === 'lid' ? 'cam.hint_lid' : IND[firstBad][r[firstBad]][1]);
+    if ($('#cam-hint').textContent !== hint) $('#cam-hint').textContent = hint;
     shoot.disabled = !allOk;
     shoot.textContent = t(allOk ? 'cam.btn_shoot' : 'cam.btn_shoot_wait');
     if (Date.now() - started > 6000) $('#shoot-anyway').hidden = false;
@@ -258,19 +260,33 @@ function enterRoi() {
   old.replaceWith(fresh);
   state.roi = createRoi($('#roi-photo'), fresh, state.photo);
   $('#roi-err').hidden = true;
+  autoSwitch = true;                      // второй снимок подсказывает шаги так же, как первый
   setRoiMode('lid');
   state.roi.onChange = (c) => {
-    $('#roi-step').textContent = `${t('roi.step1')}${c.lid ? ' ✓' : ''}\n${t('roi.step2')}${c.sclera ? ' ✓' : ''}`;
+    renderRoiHint();
     if (c.lid && !c.sclera && state.roi && state.roi.getMode() === 'lid' && autoSwitch) { autoSwitch = false; setRoiMode('sclera'); }
   };
 }
 let autoSwitch = true;
+
+/** Одна крупная подсказка: что сделать сейчас. */
+function renderRoiHint() {
+  const c = state.roi.counts();
+  const done = c.lid > 0 && c.sclera > 0;
+  const lid = state.roi.getMode() === 'lid';
+  $('#roi-step').textContent = t(done ? 'roi.all_done' : lid ? 'roi.step1' : 'roi.step2');
+  $('#roi-hint').className = `roi-hint ${done ? 'done' : lid ? 'lid' : 'sclera'}`;
+  $('#roi-hint-img').hidden = done;
+  $('#roi-hint-img').src = `assets/howto/${lid ? 'step1' : 'step2'}.svg`;
+  $('#roi-tip-move').hidden = !c.sclera;
+}
 
 function setRoiMode(m) {
   if (!state.roi) return;
   state.roi.setMode(m);
   $('#mode-lid').classList.toggle('on', m === 'lid');
   $('#mode-sclera').classList.toggle('on', m === 'sclera');
+  renderRoiHint();
 }
 $('#mode-lid').addEventListener('click', () => { autoSwitch = false; setRoiMode('lid'); });
 $('#mode-sclera').addEventListener('click', () => { autoSwitch = false; setRoiMode('sclera'); });
@@ -332,7 +348,7 @@ function renderResult() {
   for (const k of advice(z, ev)) {
     if (k === 'survey.redflag_title') continue;
     if (k === 'res.advice_na') {
-      adv.append(textP(t(k, { reason: r.assess.reasons.map((x) => t(x)).join('; ') }), 'advice'));
+      adv.append(textP(t(k, { reason: joinReasons(r.assess.reasons.map((x) => t(x))) }), 'advice'));
     } else if (k === 'res.symptoms_boost') {
       continue;   // показываем в блоке «Ваши ответы»
     } else {

@@ -1,7 +1,7 @@
 // Service worker: при установке кладёт все файлы приложения в кэш, дальше отвечает из кэша.
 // После первой загрузки приложение работает в режиме полёта. Никаких запросов на сторонние адреса.
 
-const VERSION = 'hv-lite-1.3.0';
+const VERSION = 'hv-lite-1.3.1';
 const FILES = [
   './', 'index.html', 'app.js', 'manifest.webmanifest',
   'src/color.js', 'src/features.js', 'src/quality.js', 'src/risk.js', 'src/personalizer.js',
@@ -10,6 +10,7 @@ const FILES = [
   'styles/app.css', 'styles/print.css',
   'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/maskable-512.png',
   'assets/howto/light.svg', 'assets/howto/lid.svg', 'assets/howto/oval.svg', 'assets/howto/mark.svg',
+  'assets/howto/step1.svg', 'assets/howto/step2.svg',
 ];
 
 self.addEventListener('install', (e) => {

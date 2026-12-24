@@ -1,5 +1,8 @@
-// Ручная отметка тканей: кисть по веку (красная), касания по склере (синие круги).
+// Ручная отметка тканей: кисть по веку (красная) и один круг на склере (синий): новое касание его переносит.
 // Маски строятся в разрешении снимка; внутри отметки блики, тени и ресницы убирает features.tissueMask.
+
+/** Радиус круга на белке, доля длинной стороны снимка. Кожу и радужку на краю круга отсекает features.scleraRef. */
+export const SCLERA_R = 0.04;
 
 export function createRoi(photo, draw, src) {
   const W = src.width, H = src.height;
@@ -9,8 +12,9 @@ export function createRoi(photo, draw, src) {
   const ctx = draw.getContext('2d');
   const side = Math.max(W, H);
   const rLid = Math.max(4, Math.round(0.02 * side));
-  const rSclera = Math.max(4, Math.round(0.025 * side));
-  const actions = [];
+  const rSclera = Math.max(4, Math.round(SCLERA_R * side));
+  const outline = Math.max(3, Math.round(0.007 * side));   // ≈ 3 px на экране телефона
+  let actions = [];
   let mode = 'lid';
   let current = null;
   let onChange = () => {};
@@ -27,15 +31,18 @@ export function createRoi(photo, draw, src) {
       } else {
         c.fillStyle = opaque ? '#000' : 'rgba(37,99,235,0.30)';
         c.strokeStyle = opaque ? '#000' : '#2563eb';
-        c.lineWidth = opaque ? 1 : 3;
+        c.lineWidth = opaque ? 1 : outline;
         c.beginPath(); c.arc(a.x, a.y, a.r, 0, 2 * Math.PI); c.fill(); c.stroke();
       }
     }
   }
 
+  /** Отметки, которые остаются рядом с новой: круг на белке всегда один. */
+  const keep = (type) => (type === 'sclera' ? actions.filter((a) => a.type !== 'sclera') : actions);
+
   function render() {
     ctx.clearRect(0, 0, W, H);
-    paint(ctx, current ? [...actions, current] : actions, false);
+    paint(ctx, current ? [...keep(current.type), current] : actions, false);
     onChange(counts());
   }
 
@@ -49,22 +56,19 @@ export function createRoi(photo, draw, src) {
     pointers.add(e.pointerId);
     if (pointers.size > 1) { current = null; render(); return; }   // два пальца — масштаб страницы, не рисуем
     const [x, y] = pos(e);
-    if (mode === 'lid') {
-      draw.setPointerCapture(e.pointerId);
-      current = { type: 'lid', pts: [[x, y]], r: rLid };
-    } else {
-      actions.push({ type: 'sclera', x, y, r: rSclera });
-    }
+    draw.setPointerCapture(e.pointerId);
+    current = mode === 'lid' ? { type: 'lid', pts: [[x, y]], r: rLid } : { type: 'sclera', x, y, r: rSclera };
     render();
   });
   draw.addEventListener('pointermove', (e) => {
     if (!current || pointers.size > 1) return;
-    current.pts.push(pos(e));
+    const [x, y] = pos(e);
+    if (current.type === 'lid') current.pts.push([x, y]); else { current.x = x; current.y = y; }   // круг едет за пальцем
     render();
   });
   const end = (e) => {
     pointers.delete(e.pointerId);
-    if (current) { actions.push(current); current = null; render(); }
+    if (current) { actions = [...keep(current.type), current]; current = null; render(); }
   };
   draw.addEventListener('pointerup', end);
   draw.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); current = null; render(); });

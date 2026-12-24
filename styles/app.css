@@ -81,7 +81,7 @@ input[type=number] {
 }
 .seg button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 .seg.modes { margin: 8px 0 4px; }
-.seg.modes button { flex: 1; }
+.seg.modes button { flex: 1; min-height: 48px; font-size: 16px; }
 .seg.modes button.on#mode-lid { background: var(--high); border-color: var(--high); }
 .seg.modes button.on#mode-sclera { background: #2563eb; border-color: #2563eb; }
 .q { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid #ececef; padding: 7px 0; font-size: 14.5px; }
@@ -102,13 +102,13 @@ input[type=number] {
 .viewer video.mirror { transform: scaleX(-1); }
 .cam-switch { margin: 0 0 8px; }
 .guide {
-  position: absolute; left: 10%; width: 80%; top: 30%; height: 40%;
-  border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.35);
+  position: absolute; left: 4%; width: 92%; top: 22%; height: 46%;   /* как GUIDE в src/camera.js */
+  border: 4px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.35);
   pointer-events: none;
 }
 .hint-bubble {
   position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: max-content; max-width: 92%;
-  background: rgba(0, 0, 0, 0.65); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 14px; text-align: center;
+  background: rgba(0, 0, 0, 0.78); color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 19px; line-height: 1.3; font-weight: 650; text-align: center; margin: 0;
 }
 .hint-bubble:empty { display: none; }
 .pad { display: flex; flex-direction: column; flex: 1; padding: 10px 16px max(12px, env(safe-area-inset-bottom)); }
@@ -123,7 +123,14 @@ input[type=number] {
 .roi-wrap canvas { display: block; width: 100%; height: auto; }
 #roi-draw { position: absolute; inset: 0; touch-action: pinch-zoom; cursor: crosshair; }
 details { margin: 8px 0; }
-#roi-step { white-space: pre-line; font-size: 15px; }
+.roi-hint { display: flex; gap: 12px; align-items: center; min-height: 146px;   /* 5 строк: снимок не прыгает под пальцем между шагами */ margin: 4px 0 10px; padding: 8px 12px; border-radius: var(--radius); border: 2.5px solid var(--line); }
+.roi-hint img { width: 84px; height: 72px; flex: none; border-radius: 10px; }
+.roi-hint img[hidden] { display: none; }
+.roi-hint.lid { border-color: var(--high); }
+.roi-hint.sclera { border-color: #2563eb; }
+.roi-hint.done { border-color: var(--low); background: #e4f4e8; }
+#roi-step { margin: 0; font-size: 19px; line-height: 1.3; font-weight: 650; }
+.roi-tip { font-size: 16px; }
 
 /* Результат */
 .zone { border-radius: 14px; padding: 14px; text-align: center; margin: 6px 0; border: 2px solid var(--na); background: var(--gray-bg); }

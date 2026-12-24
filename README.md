@@ -1,7 +1,7 @@
 # HemaVision Lite
 
 [![tests](https://github.com/zhansaya-afk/hemavision-lite/actions/workflows/tests.yml/badge.svg)](https://github.com/zhansaya-afk/hemavision-lite/actions/workflows/tests.yml)
-[![версия](https://img.shields.io/badge/%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F-1.3.0-blue)](CHANGELOG.md)
+[![версия](https://img.shields.io/badge/%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F-1.3.1-blue)](CHANGELOG.md)
 [![лицензия MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![открыть приложение](https://img.shields.io/badge/%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8C-PWA-orange)](https://zhansaya-afk.github.io/hemavision-lite/)
 

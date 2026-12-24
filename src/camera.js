@@ -3,8 +3,11 @@
 import { liveCheck } from './quality.js';
 
 export const MAX_SIDE = 1024;          // сторона кадра для анализа: точности хватает, считается < 1 с
-const GUIDE = { left: 0.10, top: 0.30, width: 0.80, height: 0.40 };   // как .guide в app.css
+const GUIDE = { left: 0.04, top: 0.22, width: 0.92, height: 0.46 };   // как .guide в app.css
 const MARGIN = 0.15;                   // запас вокруг рамки при снимке
+// Свет, резкость и веко проверяем в середине овала — на той же площади (80 % × 40 % экрана), что и до его увеличения:
+// иначе доля розового в кадре упала бы и телефон пришлось бы подносить ближе фокуса.
+const CHECK_MARGIN = (0.80 / GUIDE.width - 1) / 2;
 
 let stream = null;
 
@@ -54,7 +57,7 @@ function guideRect(video, margin = 0) {
 /** Живая проверка: уменьшенный кадр рамки → статусы света, резкости, века. null — видео ещё не готово. */
 export function checkFrame(video, small) {
   if (!video.videoWidth) return null;
-  const r = guideRect(video);
+  const r = guideRect(video, CHECK_MARGIN);
   const W = 160, H = Math.max(40, Math.round((W * r.h) / r.w));
   small.width = W; small.height = H;
   const ctx = small.getContext('2d', { willReadFrequently: true });

@@ -113,7 +113,7 @@
   <div class="viewer">
     <video id="video" playsinline muted autoplay></video>
     <div class="guide"></div>
-    <p class="hint-bubble" id="cam-hint"></p>
+    <p class="hint-bubble" id="cam-hint" aria-live="polite"></p>
   </div>
   <div class="pad">
     <button class="btn cam-switch" id="cam-switch" type="button"></button>
@@ -134,7 +134,24 @@
 <!-- 3. Отметка тканей -->
 <section class="screen" data-screen="roi" hidden>
   <div class="topbar"><button class="link" id="roi-retake" type="button" data-i18n="common.retake"></button><span>3 / 4</span></div>
-  <h2 data-i18n="roi.title"></h2>
+  <div class="roi-hint" id="roi-hint" aria-live="polite"><img id="roi-hint-img" src="assets/howto/step1.svg" alt="" width="84" height="72"><p id="roi-step"></p></div>
+  <div class="roi-wrap">
+    <canvas id="roi-photo"></canvas>
+    <canvas id="roi-draw"></canvas>
+  </div>
+  <p class="roi-tip" id="roi-tip-move" hidden data-i18n="roi.tip_move"></p>
+  <div class="seg modes">
+    <button type="button" id="mode-lid" class="on" data-i18n="roi.mode_lid"></button>
+    <button type="button" id="mode-sclera" data-i18n="roi.mode_sclera"></button>
+  </div>
+  <p class="err" id="roi-err" hidden></p>
+  <button class="btn pri" id="roi-done" type="button" data-i18n="roi.btn_done"></button>
+  <div class="row">
+    <button class="btn" id="roi-undo" type="button" data-i18n="roi.btn_undo"></button>
+    <button class="btn" id="roi-reset" type="button" data-i18n="roi.btn_reset"></button>
+  </div>
+  <p class="small" data-i18n="roi.tip_avoid"></p>
+  <p class="small" data-i18n="roi.tip_zoom"></p>
   <details class="roi-guide">
     <summary data-i18n="roi.guide_title"></summary>
     <img src="assets/howto/mark.svg" alt="" width="760" height="480">
@@ -142,23 +159,6 @@
     <p class="small" data-i18n="roi.guide_2"></p>
     <p class="small" data-i18n="roi.guide_x"></p>
   </details>
-  <div class="roi-wrap">
-    <canvas id="roi-photo"></canvas>
-    <canvas id="roi-draw"></canvas>
-  </div>
-  <div class="seg modes">
-    <button type="button" id="mode-lid" class="on" data-i18n="roi.mode_lid"></button>
-    <button type="button" id="mode-sclera" data-i18n="roi.mode_sclera"></button>
-  </div>
-  <p id="roi-step"></p>
-  <p class="small" data-i18n="roi.tip_avoid"></p>
-  <p class="small" data-i18n="roi.tip_zoom"></p>
-  <p class="err" id="roi-err" hidden></p>
-  <div class="row">
-    <button class="btn" id="roi-undo" type="button" data-i18n="roi.btn_undo"></button>
-    <button class="btn" id="roi-reset" type="button" data-i18n="roi.btn_reset"></button>
-  </div>
-  <button class="btn pri" id="roi-done" type="button" data-i18n="roi.btn_done"></button>
   <details class="small"><summary data-i18n="roi.why_title"></summary><p data-i18n="roi.why"></p></details>
 </section>
 

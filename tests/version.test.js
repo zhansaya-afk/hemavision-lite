@@ -12,6 +12,7 @@ test('номер версии одинаковый в app.js, sw.js, package.jso
   assert.equal(sw, app, 'sw.js');
   assert.equal(pkg, app, 'package.json');
   assert.equal(log, app, 'первая версия в CHANGELOG.md');
+  assert.equal(read('src/marking.js').match(/APP_VERSION = '([\d.]+)'/)[1], app, 'src/marking.js');
   const badge = read('README.md').match(/badge\/[^)]*?-(\d+\.\d+\.\d+)-blue/)[1];
   assert.equal(badge, app, 'бейдж версии в README.md');
 });

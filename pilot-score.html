@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Расчёт риска по разметке пилота</title>
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="styles/app.css">
+<link rel="stylesheet" href="styles/pilot.css">
+<script type="module" src="src/pilot-score.js"></script>
+</head>
+<body>
+<!-- Служебная страница для исследователей, поэтому только на русском. Участникам её не показывают. -->
+<main id="app">
+
+<section class="screen">
+  <h1>Расчёт по разметке</h1>
+  <p>Считает уровень риска по снимкам и готовым файлам разметки. Результат сохраняется в таблицу и на экран не выводится.</p>
+  <label for="photos">Снимки (папка pilot/images, все файлы)</label>
+  <input type="file" id="photos" accept="image/png,.png" multiple>
+  <label for="marks">Файлы разметки (marks_….json, основные и повторные)</label>
+  <input type="file" id="marks" accept="application/json,.json" multiple>
+  <label class="chk"><input type="checkbox" id="finished"><span>Разметка всего пилота закончена, её больше не меняем.</span></label>
+  <button class="btn pri" id="run" type="button" disabled>Посчитать</button>
+  <p class="err" id="err" role="status" hidden></p>
+  <div id="result" hidden>
+    <p id="count"></p>
+    <p class="warn notes" id="notes" hidden></p>
+    <button class="btn pri" id="save" type="button">Сохранить таблицу CSV</button>
+  </div>
+  <div class="grow"></div>
+  <footer><div id="version"></div><div class="sum" id="model-sum"></div></footer>
+</section>
+
+</main>
+</body>
+</html>

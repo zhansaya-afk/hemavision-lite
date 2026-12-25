@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Разметка снимков для пилота</title>
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="styles/app.css">
+<link rel="stylesheet" href="styles/pilot.css">
+<script type="module" src="src/pilot.js"></script>
+</head>
+<body>
+<!-- Служебная страница для исследователей, поэтому только на русском. Участникам её не показывают. -->
+<main id="app">
+
+<section class="screen" data-screen="start">
+  <h1>Разметка снимков</h1>
+  <p>Здесь отмечают веко и белок глаза на снимках пилота. Уровень риска не считается и не показывается.</p>
+  <h3>Кто размечает</h3>
+  <div class="seg modes">
+    <button type="button" id="role-primary">Основная разметка</button>
+    <button type="button" id="role-second">Повторная, второй человек</button>
+  </div>
+  <p class="small" id="role-note" hidden>Выберите те же файлы, что и первый исполнитель. Программа сама возьмёт случайные 20% снимков 1.</p>
+  <label for="marker">Ваш код, не имя (например, R1)</label>
+  <input type="text" id="marker" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <label class="chk"><input type="checkbox" id="blind"><span>Я не видел(а) анализы крови, анкеты и ответы программ по этим снимкам.</span></label>
+  <label class="btn pri file" id="files-btn">Выбрать снимки<input type="file" id="files" accept="image/png,.png" multiple></label>
+  <p class="small">Папка pilot/images приложения сбора, все файлы сразу. Снимки остаются на этом компьютере. Готовые снимки второй раз не покажутся.</p>
+  <p class="err" id="start-err" role="status" hidden></p>
+  <div class="grow"></div>
+  <footer id="version"></footer>
+</section>
+
+<section class="screen" data-screen="mark" hidden>
+  <h2 id="number"></h2>
+  <p class="small" id="skipped"></p>
+  <div class="roi-wrap">
+    <canvas id="roi-photo"></canvas>
+    <canvas id="roi-draw"></canvas>
+  </div>
+  <div class="seg modes">
+    <button type="button" id="mode-lid" class="on">1. Веко (кисть)</button>
+    <button type="button" id="mode-sclera">2. Белок (касание)</button>
+  </div>
+  <p id="roi-step"></p>
+  <p class="small">Не задевайте кожу, ресницы и блики. После сохранения разметку изменить нельзя.</p>
+  <p class="err" id="roi-err" role="status" hidden></p>
+  <div class="row">
+    <button class="btn" id="roi-undo" type="button">Отменить штрих</button>
+    <button class="btn" id="roi-reset" type="button">Сбросить</button>
+  </div>
+  <button class="btn pri" id="roi-done" type="button">Сохранить и дальше</button>
+  <button class="link" id="cannot" type="button">Снимок нельзя разметить</button>
+  <div id="unmarkable" class="gray" hidden>
+    <p>Почему? Снимок останется в исследовании как отказ.</p>
+    <div id="reasons"></div>
+    <button class="link" id="cannot-back" type="button">Вернуться к разметке</button>
+  </div>
+</section>
+
+<section class="screen" data-screen="done" hidden>
+  <h1>Все снимки размечены</h1>
+  <p id="done-count"></p>
+  <button class="btn pri" id="export" type="button">Сохранить файл разметки</button>
+  <p class="small sum" id="sum" role="status"></p>
+  <button class="btn" id="more" type="button">Разметить ещё снимки</button>
+  <button class="btn danger" id="clear" type="button" disabled>Удалить разметку из браузера</button>
+  <p class="small">Файл разметки храните там же, где снимки. Уровень риска считают на отдельной странице, когда разметка всего пилота закончена.</p>
+</section>
+
+</main>
+</body>
+</html>

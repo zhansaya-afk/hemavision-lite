@@ -1,0 +1,13 @@
+/* Служебные страницы пилота: размечают обычно на компьютере, поэтому колонка шире. */
+#app { max-width: 720px; }
+input[type=text], input[type=file] {
+  font: inherit; width: 100%; min-height: 44px; padding: 8px 10px; border: 1.5px solid #9a9aa0; border-radius: 8px; background: #fff;
+}
+label { margin-top: 10px; }
+.btn.file { overflow: hidden; }
+.btn.file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.btn.file:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+.btn.file.off { background: #d5d5d9; border-color: #d5d5d9; color: #77777c; }
+.btn.file.off input { cursor: default; }
+.sum { overflow-wrap: anywhere; }
+.notes { white-space: pre-line; }
